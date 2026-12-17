@@ -1,8 +1,16 @@
 # Portfolio Assistant
 
-A reusable assistant for portfolio and resume sites. It will answer visitors' questions from content the site owner has approved, entirely in the visitor's browser: no API keys, no backend, no third-party requests.
+A planned open-source, browser-only portfolio and résumé assistant. Visitors will be able to ask natural-language questions about a developer's professional background and receive answers grounded in owner-approved public content, without external inference APIs, API keys, or a chatbot backend.
 
-**Status: early development.** The package structure, build and tests are in place. Question answering and the chat interface are not implemented yet, and nothing is published to npm. See the [roadmap](https://github.com/AlecBytes/Portfolio-Assistant/issues/1).
+**Status:** Early development. The package structure, build and tests are in place, but question answering and the chat interface are not implemented yet. The goals below describe the intended beta, not shipped features.
+
+## Project goals
+
+- Reusable across websites and frameworks.
+- Fast lexical search with optional local semantic retrieval.
+- Accurate, source-linked responses and safe abstention.
+- No visitor question data sent over the network.
+- Customizable chat interface and static-hosting compatibility.
 
 ## Entry points
 
@@ -24,9 +32,11 @@ npm run dev
 
 The demo currently shows a placeholder component.
 
-## Contributing
+## Documentation
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and scripts, and [docs/architecture.md](docs/architecture.md) for the design.
+See [docs/architecture.md](docs/architecture.md) for the design, [CONTRIBUTING.md](CONTRIBUTING.md) for setup and scripts, and [AGENTS.md](AGENTS.md) for coding-agent guidance. Implementation is tracked in [the MVP roadmap](https://github.com/AlecBytes/Portfolio-Assistant/issues/1).
+
+Installation, live demo and release links will be added once verified.
 
 ## License
 
