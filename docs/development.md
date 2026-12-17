@@ -18,7 +18,7 @@ A single package with distinct ESM entry points. Strict TypeScript, Vite, ESLint
 ## Commands
 [CONTRIBUTING.md](../CONTRIBUTING.md) lists the setup steps and working commands. `npm run check` runs everything CI runs except the browser tests, which are `npm run test:e2e`.
 
-Knowledge validation and compilation (#3) and asset preparation (#5) have no commands yet. Document them in CONTRIBUTING.md once they work; do not advertise commands before they are verified.
+The knowledge base commands are described in [Knowledge base](knowledge-base.md#build-cli). Asset preparation (#5) has no command yet. Document it once it works; do not advertise commands before they are verified.
 
 ## Change workflow
 Read relevant docs and issue; use a focused branch and PR, reference acceptance criteria, add regression tests and update affected documentation. Run checks before review. Maintain stable public contracts, version schema changes and document migration. Avoid unrelated refactors or dependencies. Keep demo content fictional. Do not publish/merge/production-deploy without approval. Demo auto-deploy after merge is planned.

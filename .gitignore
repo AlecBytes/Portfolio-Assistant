@@ -1,5 +1,6 @@
 node_modules/
 dist/
+/compiled/
 playwright-report/
 test-results/
 *.tgz

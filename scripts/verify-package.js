@@ -77,6 +77,8 @@ try {
   node('node.js');
   const bin = 'node_modules/@alecbytes/portfolio-assistant/dist/build/cli.js';
   assert.equal(node(bin, '--version').trim(), packed.version);
+  const sample = join(root, 'examples/demo/knowledge-base.json');
+  assert.match(node(bin, 'compile', sample, '--out', 'knowledge'), /^Compiled/);
 
   // Types resolve for both common module resolution modes.
   writeFileSync(
@@ -88,7 +90,7 @@ try {
     export const version: string = VERSION;
     export const define: (tagName?: string) => void = definePortfolioAssistant;
     export const heading: string = document.createElement('portfolio-assistant').heading;
-    export const run: (args: string[], output: never) => number = runCli;`,
+    export const run: (args: string[], output: never) => Promise<number> = runCli;`,
   );
   for (const [module, moduleResolution] of [
     ['NodeNext', 'NodeNext'],
@@ -106,6 +108,12 @@ try {
   const core = await bundle(`import { VERSION } from '${name}'; console.log(VERSION);`);
   assert(core.includes(packed.version));
   assert.doesNotMatch(core, /customElements|HTMLElement|document|fetch\(|new Worker|\.onnx|\.wasm/);
+  // Validation also runs in browsers, so it must not pull in Node code.
+  const validation = await bundle(
+    `import { validateKnowledgeBase } from '${name}'; console.log(validateKnowledgeBase({}));`,
+  );
+  assert.match(validation, /schemaVersion/);
+  assert.doesNotMatch(validation, /node:|createHash|browser-external/);
   assert.doesNotMatch(await bundle(`import '${name}/ui';`), registration);
   assert.match(await bundle(`import '${name}/ui/define';`), registration);
 
