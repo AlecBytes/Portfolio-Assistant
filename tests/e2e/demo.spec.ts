@@ -17,7 +17,7 @@ test('demo renders the element using only same-origin requests', async ({ page, 
 
   await page.goto('./', { waitUntil: 'networkidle' });
 
-  await expect(page.getByRole('region', { name: 'Ask about Robin Example' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Ask about Morgan Example' })).toBeVisible();
   expect(thirdParty).toEqual([]);
   expect(errors).toEqual([]);
 });

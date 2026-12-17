@@ -20,7 +20,7 @@ npx playwright install chromium
 | `npm run test:e2e`       | Runs browser tests against the built demo; run `npm run build:demo` first |
 | `npm run lint`           | Runs ESLint                                                               |
 | `npm run typecheck`      | Type-checks each part of the source with its own allowed globals          |
-| `npm run format`         | Formats all files                                                         |
+| `npm run format`         | Formats code and config                                                   |
 | `npm run verify:package` | Packs the built library and tests it in an empty project                  |
 | `npm run check`          | Runs everything CI runs except the browser tests                          |
 
@@ -30,7 +30,7 @@ npx playwright install chromium
 
 - Keep each pull request to one issue and link it.
 - Run `npm run check` and `npm run test:e2e` before opening it.
-- Record architectural decisions, and any departure from the [roadmap](https://github.com/AlecBytes/Portfolio-Assistant/issues/1), in [docs/architecture.md](docs/architecture.md).
+- Update the affected [docs](docs/README.md) in the same pull request. Record significant decisions, and any departure from the [roadmap](https://github.com/AlecBytes/Portfolio-Assistant/issues/1), in [docs/decisions](docs/decisions/README.md).
 - Use only fictional people in examples and tests. Never commit keys, real profile data or chat logs.
 
 When changing the version, update both `package.json` and `src/core/version.ts`. A test checks that they match.

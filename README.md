@@ -34,7 +34,7 @@ The demo currently shows a placeholder component.
 
 ## Documentation
 
-See [docs/architecture.md](docs/architecture.md) for the design, [CONTRIBUTING.md](CONTRIBUTING.md) for setup and scripts, and [AGENTS.md](AGENTS.md) for coding-agent guidance. Implementation is tracked in [the MVP roadmap](https://github.com/AlecBytes/Portfolio-Assistant/issues/1).
+See [docs/README.md](docs/README.md) for the documentation index, [CONTRIBUTING.md](CONTRIBUTING.md) for setup and scripts, and [AGENTS.md](AGENTS.md) for coding-agent guidance. Implementation is tracked in [the MVP roadmap](https://github.com/AlecBytes/Portfolio-Assistant/issues/1).
 
 Installation, live demo and release links will be added once verified.
 

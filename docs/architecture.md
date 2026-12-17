@@ -1,36 +1,41 @@
 # Architecture
 
-## Structure
+## Intended stack
+Strict TypeScript/ESM; Vite build; MiniSearch lexical adapter; Transformers.js and a verified quantized MiniLM-compatible ONNX model; browser Web Worker with WASM baseline; optional Lit custom element; Vitest and Playwright. Exact versions and model revision are implementation decisions to pin and document.
 
-| Path            | Role                                               | May use                  |
-| --------------- | -------------------------------------------------- | ------------------------ |
-| `src/core`      | Headless engine                                    | Standard JavaScript only |
-| `src/ui`        | Lit Web Component and its registration             | DOM, core                |
-| `src/worker`    | Semantic search worker (reserved for issue #5)     | Worker APIs, core        |
-| `src/build`     | Command-line tool and build-time code              | Node, core               |
-| `examples/demo` | Static demo with a fictional profile               | DOM, UI                  |
-| `tests`         | Unit tests (Vitest) and browser tests (Playwright) |                          |
+## Component boundaries
+- Node-only build CLI: validates public JSON, compiles deterministic records, generates embedding artifacts and asset manifest.
+- Headless core: pure typed retrieval, ranking, context, response assembly. Import must not register elements, access DOM or download models.
+- Lexical adapter: indexes approved fields and returns ranked entry IDs.
+- Semantic adapter/worker: lazy initialization, query embedding and similarity over compiled vectors; reports availability and failures.
+- UI: renders typed results, manages interaction lifecycle; does not decide factual answers.
+- Consumer: owns data, branding, asset hosting and integration. Standalone demo uses fiction.
 
-Each existing source folder has its own `tsconfig.json` listing only the globals it may use, so using `document` or `process` in core fails type-checking. ESLint blocks core from importing the other folders.
+## Data flow
+```mermaid
+flowchart TD
+  K[Approved JSON] --> V[Build CLI: validate and compile]
+  V --> D[Records and manifest]
+  V --> E[Precomputed vectors]
+  D --> L[Lexical index]
+  E --> S[Semantic adapter]
+  Q[Visitor question] --> C[Context resolution]
+  C --> L
+  C --> S
+  W[Local model assets and worker] --> S
+  L --> R[Hybrid rank and confidence]
+  S --> R
+  R --> A[Approved answer blocks or clarification / abstention]
+  A --> U[Chat component or custom UI]
+```
 
-`npm run verify:package` checks the built package from outside: it installs the tarball in an empty project, imports core in Node with browser and network globals trapped, checks types, and bundles each browser entry point to confirm that only `ui/define` registers an element.
+Build-time network access for pinned dependencies/model acquisition is allowed; no runtime third-party requests. Only static same-origin data/model/runtime assets are fetched; the visitor query stays in browser memory.
 
-## Decisions
+## Proposed contracts
+Define typed async engine query with a result discriminant (answered, clarify, unknown), approved blocks and source references, suggested prompts, retrieval mode and optional diagnostic status. Diagnostics must not imply confidence percentages or leak query data. Expose initialize/query/reset/dispose and semantic availability/progress events where needed; exact names are provisional. Adapter candidates use stable entry IDs and rank/score metadata; model settings and content hash must match the index manifest. UI should depend on public interfaces, not internal ranking.
 
-- **Single package, not a workspace.** Separate entry points give the same isolation with less tooling.
-- **Vite builds the JavaScript, `tsc` emits the types.** Output is ESM only and unminified; consumers minify their own bundles. Lit stays an external dependency.
-- **Two UI entry points.** `ui` has no side effects. `ui/define` registers the element and is listed in `sideEffects`, so bundlers keep it.
-- **`build` is exported only under the `node` condition.** Importing it in a browser bundle fails at build time.
-- **Node 22.13+, 24 and 26 are supported; development uses 24.** CI tests all three.
-- **TypeScript 6.0 rather than 7.** typescript-eslint 8.76 supports TypeScript below 6.1 only. Revisit when it supports 7.
-- **`"private": true` in `package.json`.** It prevents accidental publishing and still allows `npm pack`. Remove it only when the owner approves a release (issue #10).
-- **MIT license**, confirmed by the owner.
-- **CI uses a read-only token and actions pinned to commit hashes.**
+## Lifecycle and failures
+Initialize lexical index from validated records; make it available immediately. Lazy-start worker on open or first question. In-flight requests have IDs; ignore stale results, bound queues and terminate on disposal. Query uses semantic ranking only when available and compatible. Missing assets, unsupported browser or worker errors do not prevent lexical answers. Invalid knowledge data must fail visibly without hallucination. No post-hoc replacement of a displayed answer during semantic initialization.
 
-## Roadmap deviations
-
-None in architecture. These parts are intentionally left to later issues:
-
-- `src/worker` contains only a note until issue #5.
-- The Web Component is a placeholder until issue #7.
-- The command-line tool has only `--help` and `--version` until issue #3, which also defines the knowledge base format and its fictional sample. For now the demo contains only a fictional name.
+## References
+[Knowledge base](knowledge-base.md), [Retrieval](retrieval.md), [Semantic search](semantic-search.md), [Chat interface](chat-interface.md), [Privacy](privacy-security.md), [Decisions](decisions/README.md).

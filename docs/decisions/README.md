@@ -1,0 +1,9 @@
+# Architecture decision records
+
+ADRs capture why consequential decisions were made. Feature specs describe what must happen; ADRs record rationale and alternatives. Each new ADR should include context, decision, alternatives/consequences and status (proposed, accepted, superseded). Do not retroactively rewrite an accepted decision; link a superseding ADR.
+
+- [0001 – Browser-only hybrid retrieval](0001-browser-only-retrieval.md)
+- [0002 – Framework-independent reusable package](0002-reusable-package.md)
+- [0003 – Package scaffold and tooling](0003-scaffold-tooling.md)
+
+These initial records reflect the roadmap; exact implementation choices remain subject to validation and owner review.
