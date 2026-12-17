@@ -2,7 +2,7 @@
 // Requires `npm run build:lib` first.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -30,7 +30,7 @@ async function bundle(source) {
     root: consumer,
     configFile: false,
     logLevel: 'error',
-    build: { write: false, minify: false, rolldownOptions: { input: join(consumer, 'entry.js') } },
+    build: { write: false, rolldownOptions: { input: join(consumer, 'entry.js') } },
   });
   return result.output.map((file) => file.code ?? '').join('\n');
 }
@@ -51,7 +51,8 @@ try {
   writeFileSync(join(consumer, 'package.json'), '{ "private": true, "type": "module" }');
   node(npmCli, 'install', '--no-audit', '--no-fund', '--ignore-scripts', `./${packed.filename}`);
 
-  // Node: importing core touches no browser or network global; importing the UI registers nothing.
+  const sample = join(root, 'examples/demo/knowledge-base.json');
+  // Node: core answers questions without any browser or network global; the UI registers nothing.
   writeFileSync(
     join(consumer, 'node.js'),
     `import assert from 'node:assert/strict';
@@ -64,10 +65,14 @@ try {
       });
     }
     const core = await import('@alecbytes/portfolio-assistant');
+    const engine = core.createAssistantEngine(${readFileSync(sample, 'utf8')});
+    const answer = await engine.query('What is Trail Log built with?');
     for (const [name, original] of originals) {
       delete globalThis[name];
       if (original) Object.defineProperty(globalThis, name, original);
     }
+    assert.equal(answer.status, 'answered');
+    assert.equal(answer.blocks[0].entryId, 'project-trail-log');
     assert.equal(core.VERSION, '${packed.version}');
     const ui = await import('@alecbytes/portfolio-assistant/ui');
     assert.equal(globalThis.customElements?.get(ui.DEFAULT_TAG_NAME), undefined);
@@ -77,7 +82,6 @@ try {
   node('node.js');
   const bin = 'node_modules/@alecbytes/portfolio-assistant/dist/build/cli.js';
   assert.equal(node(bin, '--version').trim(), packed.version);
-  const sample = join(root, 'examples/demo/knowledge-base.json');
   assert.match(node(bin, 'compile', sample, '--out', 'knowledge'), /^Compiled/);
 
   // Types resolve for both common module resolution modes.
@@ -108,12 +112,12 @@ try {
   const core = await bundle(`import { VERSION } from '${name}'; console.log(VERSION);`);
   assert(core.includes(packed.version));
   assert.doesNotMatch(core, /customElements|HTMLElement|document|fetch\(|new Worker|\.onnx|\.wasm/);
-  // Validation also runs in browsers, so it must not pull in Node code.
-  const validation = await bundle(
-    `import { validateKnowledgeBase } from '${name}'; console.log(validateKnowledgeBase({}));`,
+  // The engine and validation run in browsers, so they must not pull in Node code.
+  const engine = await bundle(
+    `import { createAssistantEngine } from '${name}'; console.log(createAssistantEngine({}));`,
   );
-  assert.match(validation, /schemaVersion/);
-  assert.doesNotMatch(validation, /node:|createHash|browser-external/);
+  assert.match(engine, /schemaVersion/);
+  assert.doesNotMatch(engine, /["'`]node:|createHash|browser-external|new Worker|customElements/);
   assert.doesNotMatch(await bundle(`import '${name}/ui';`), registration);
   assert.match(await bundle(`import '${name}/ui/define';`), registration);
 

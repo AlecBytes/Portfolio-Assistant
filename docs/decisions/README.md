@@ -5,5 +5,6 @@ ADRs capture why consequential decisions were made. Feature specs describe what 
 - [0001 – Browser-only hybrid retrieval](0001-browser-only-retrieval.md)
 - [0002 – Framework-independent reusable package](0002-reusable-package.md)
 - [0003 – Package scaffold and tooling](0003-scaffold-tooling.md)
+- [0004 – Gate lexical answers on question coverage](0004-coverage-gated-lexical-answers.md)
 
 These initial records reflect the roadmap; exact implementation choices remain subject to validation and owner review.

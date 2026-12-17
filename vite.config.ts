@@ -18,7 +18,7 @@ export default defineConfig({
       formats: ['es'],
     },
     rolldownOptions: {
-      external: [/^node:/, /^lit(\/|$)/],
+      external: [/^node:/, /^lit(\/|$)/, 'minisearch'],
       output: {
         entryFileNames: '[name].js',
         chunkFileNames: 'chunks/[name]-[hash].js',

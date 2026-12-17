@@ -1,9 +1,5 @@
 import { createHash } from 'node:crypto';
-import {
-  validateKnowledgeBase,
-  type KnowledgeBase,
-  type KnowledgeBaseIssue,
-} from '../core/index.js';
+import { KnowledgeBaseError, validateKnowledgeBase, type KnowledgeBase } from '../core/index.js';
 
 export const KNOWLEDGE_FILE = 'knowledge.json';
 export const MANIFEST_FILE = 'manifest.json';
@@ -53,14 +49,6 @@ export interface CompiledKnowledge {
   manifest: KnowledgeManifest;
   /** Every file to deploy, with the manifest last. */
   files: OutputFile[];
-}
-
-export class KnowledgeBaseError extends Error {
-  override readonly name = 'KnowledgeBaseError';
-
-  constructor(readonly issues: readonly KnowledgeBaseIssue[]) {
-    super(`Invalid knowledge base. Problems found: ${String(issues.length)}`);
-  }
 }
 
 /**
