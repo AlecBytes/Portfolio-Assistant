@@ -1,6 +1,6 @@
 # Coding agent instructions
 
-Portfolio Assistant is a reusable, browser-only portfolio question-answering library. The MVP is specified in the docs, not implemented yet.
+Portfolio Assistant is a reusable, browser-only portfolio question-answering library. The package scaffold exists; the MVP features are specified in the docs but not implemented yet.
 
 ## Read only what you need
 Read [product goals](docs/product.md) and the relevant GitHub issue first. Use [documentation index](docs/README.md) to select feature-specific files. Read architecture only for cross-cutting changes. Do not load every document by default.
@@ -27,7 +27,7 @@ Read [product goals](docs/product.md) and the relevant GitHub issue first. Use [
 ## Workflow
 1. Read the issue and relevant docs; inspect existing code/tests and respect current conventions.
 2. Implement a focused change on a feature branch. Add regression tests and update affected docs with behavior changes.
-3. Run applicable lint, typecheck, tests and build; report exact commands, failures and limitations. Do not claim unrun checks passed.
+3. Run `npm run check` and `npm run test:e2e` (see [CONTRIBUTING.md](CONTRIBUTING.md)); report exact commands, failures and limitations. Do not claim unrun checks passed.
 4. Open a PR referencing the issue; do not merge, publish packages, or deploy to production without owner approval. Automated demo deploys from merged main may be configured per distribution spec.
 
 Docs describe intended behavior until implemented. Issues track work; code and tests establish actual behavior. If these disagree, document the discrepancy and propose a resolution rather than silently changing requirements. New significant architecture decisions belong in docs/decisions/; do not duplicate entire specs in this file.

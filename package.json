@@ -1,0 +1,81 @@
+{
+  "name": "@alecbytes/portfolio-assistant",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reusable portfolio assistant that answers questions from owner-approved content entirely in the visitor's browser.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlecBytes/Portfolio-Assistant.git"
+  },
+  "bugs": "https://github.com/AlecBytes/Portfolio-Assistant/issues",
+  "homepage": "https://github.com/AlecBytes/Portfolio-Assistant#readme",
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
+  "bin": {
+    "portfolio-assistant": "dist/build/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "default": "./dist/ui/index.js"
+    },
+    "./ui/define": {
+      "types": "./dist/ui/define.d.ts",
+      "default": "./dist/ui/define.js"
+    },
+    "./build": {
+      "types": "./dist/build/index.d.ts",
+      "node": "./dist/build/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "./dist/ui/define.js",
+    "./dist/build/cli.js",
+    "./src/ui/define.ts",
+    "./src/build/cli.ts"
+  ],
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite --config examples/demo/vite.config.ts",
+    "build": "npm run build:lib && npm run build:demo",
+    "build:lib": "vite build && tsc -p tsconfig.build.json",
+    "build:demo": "vite build --config examples/demo/vite.config.ts",
+    "preview": "vite preview --config examples/demo/vite.config.ts",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p src/core && tsc -p src/ui && tsc -p src/build && tsc -p .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "verify:package": "node scripts/verify-package.js",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run verify:package"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

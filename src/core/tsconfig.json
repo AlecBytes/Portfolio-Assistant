@@ -1,0 +1,5 @@
+{
+  // No DOM or Node types: core must run anywhere, so using either is a compile error.
+  "extends": "../../tsconfig.base.json",
+  "include": ["."]
+}

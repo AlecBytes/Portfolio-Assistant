@@ -1,22 +1,24 @@
 # Development workflow
 
-**Implementation:** issue #2. Commands and layout are proposed until scaffold exists.
+**Implementation:** the scaffold from issue #2 is in place. See [ADR 0003](decisions/0003-scaffold-tooling.md) for the tooling choices.
 
-## Suggested structure
+## Structure
 ```text
 src/core/       # headless engine, knowledge, retrieval, conversation
 src/ui/         # Lit component and styles
-src/worker/     # semantic inference lifecycle
+src/worker/     # semantic inference lifecycle (reserved for #5)
 src/build/      # Node-only compiler and asset preparation
 examples/demo/  # static consumer with fictional profile
 tests/          # unit, evaluation and e2e
 docs/           # durable requirements and architecture decisions
 .github/workflows/
 ```
-Prefer a simple package with distinct ESM entry points; workspace only if justified. Strict TypeScript, Vite, ESLint, Prettier, Vitest, Playwright. Pin supported Node LTS and lockfile. Declare types/exports and registration side effects correctly; exclude model weights from main JS bundle.
+A single package with distinct ESM entry points. Strict TypeScript, Vite, ESLint, Prettier, Vitest, Playwright. Pin supported Node LTS and lockfile. Declare types/exports and registration side effects correctly; exclude model weights from main JS bundle.
 
-## Proposed commands
-After scaffold, document actual commands for npm ci, dev, lint, typecheck, test, test:e2e, build, knowledge validation/compilation, asset preparation and npm pack. Do not advertise commands as working until verified. Include clean-install instructions and troubleshooting in CONTRIBUTING.md.
+## Commands
+[CONTRIBUTING.md](../CONTRIBUTING.md) lists the setup steps and working commands. `npm run check` runs everything CI runs except the browser tests, which are `npm run test:e2e`.
+
+Knowledge validation and compilation (#3) and asset preparation (#5) have no commands yet. Document them in CONTRIBUTING.md once they work; do not advertise commands before they are verified.
 
 ## Change workflow
 Read relevant docs and issue; use a focused branch and PR, reference acceptance criteria, add regression tests and update affected documentation. Run checks before review. Maintain stable public contracts, version schema changes and document migration. Avoid unrelated refactors or dependencies. Keep demo content fictional. Do not publish/merge/production-deploy without approval. Demo auto-deploy after merge is planned.
