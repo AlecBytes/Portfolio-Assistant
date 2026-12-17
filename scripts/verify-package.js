@@ -1,7 +1,7 @@
 // Packs the library, installs the tarball in an empty project and checks it as a consumer would.
 // Requires `npm run build:lib` first.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -44,6 +44,10 @@ try {
       }),
     ),
   );
+  assert(
+    packed.files.some(({ path }) => path === 'dist/worker/semantic-worker.js'),
+    'The worker is missing from the package.',
+  );
   for (const { path } of packed.files) {
     assert.match(path, /^(dist\/|package\.json$|README\.md$|LICENSE$)/, `Unexpected file: ${path}`);
   }
@@ -84,14 +88,25 @@ try {
   assert.equal(node(bin, '--version').trim(), packed.version);
   assert.match(node(bin, 'compile', sample, '--out', 'knowledge'), /^Compiled/);
 
+  // Semantic search needs the optional onnxruntime-web, and says how to install it.
+  const prepare = spawnSync(process.execPath, [bin, 'prepare-model', '--out', 'model'], {
+    cwd: consumer,
+    encoding: 'utf8',
+  });
+  const missingRuntime = prepare.stderr;
+  assert.equal(prepare.status, 1);
+  assert.match(missingRuntime, /npm install onnxruntime-web@/);
+
   // Types resolve for both common module resolution modes.
   writeFileSync(
     join(consumer, 'types.ts'),
     `import { VERSION } from '@alecbytes/portfolio-assistant';
     import { definePortfolioAssistant } from '@alecbytes/portfolio-assistant/ui';
+    import { createSemanticRetriever } from '@alecbytes/portfolio-assistant/semantic';
     import '@alecbytes/portfolio-assistant/ui/define';
     import { runCli } from '@alecbytes/portfolio-assistant/build';
     export const version: string = VERSION;
+    export const semantic = createSemanticRetriever({ knowledgeUrl: '/a/', modelUrl: '/m/' }).status;
     export const define: (tagName?: string) => void = definePortfolioAssistant;
     export const heading: string = document.createElement('portfolio-assistant').heading;
     export const run: (args: string[], output: never) => Promise<number> = runCli;`,
@@ -118,6 +133,12 @@ try {
   );
   assert.match(engine, /schemaVersion/);
   assert.doesNotMatch(engine, /["'`]node:|createHash|browser-external|new Worker|customElements/);
+  // The semantic client is small: the model runtime lives in the separately served worker.
+  const client = await bundle(
+    `import { createSemanticRetriever } from '${name}/semantic'; console.log(createSemanticRetriever);`,
+  );
+  assert(client.length < 20_000, `The semantic client is ${String(client.length)} bytes.`);
+  assert.doesNotMatch(client, /InferenceSession|onnxruntime|minisearch/i);
   assert.doesNotMatch(await bundle(`import '${name}/ui';`), registration);
   assert.match(await bundle(`import '${name}/ui/define';`), registration);
 

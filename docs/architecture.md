@@ -1,7 +1,7 @@
 # Architecture
 
 ## Intended stack
-Strict TypeScript/ESM; Vite build; MiniSearch lexical adapter; Transformers.js and a verified quantized MiniLM-compatible ONNX model; browser Web Worker with WASM baseline; optional Lit custom element; Vitest and Playwright. Exact versions and model revision are implementation decisions to pin and document.
+Strict TypeScript/ESM; Vite build; MiniSearch lexical adapter; ONNX Runtime Web and a pinned quantized all-MiniLM-L6-v2 ONNX model ([ADR 0005](decisions/0005-onnx-runtime-without-transformers-js.md)); browser Web Worker with WASM baseline; optional Lit custom element; Vitest and Playwright. Exact versions and model revision are implementation decisions to pin and document.
 
 ## Component boundaries
 - Node-only build CLI: validates public JSON, compiles deterministic records, generates embedding artifacts and asset manifest.
