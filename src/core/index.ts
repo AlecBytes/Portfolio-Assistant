@@ -1,11 +1,18 @@
 export {
+  CONTEXT_TURNS,
   createAssistantEngine,
   MAX_QUESTION_LENGTH,
+  MAX_RECENT_TURNS,
   type AnswerBlock,
   type AssistantEngine,
+  type ConversationState,
   type EngineOptions,
+  type MessageKind,
+  type QueryPart,
   type QueryResult,
   type RankedEntry,
+  type RetrievalMode,
+  type SemanticSource,
 } from './engine.js';
 export { KnowledgeBaseError } from './knowledge/error.js';
 export { KNOWLEDGE_BASE_LIMITS } from './knowledge/limits.js';

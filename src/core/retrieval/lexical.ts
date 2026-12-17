@@ -8,6 +8,25 @@ export interface LexicalCandidate extends RetrievalCandidate {
   coverage: number;
   /** The question is the entry's title or one of its aliases. */
   exact: boolean;
+  /**
+   * The owner's own words for the entry (title, aliases, keywords) match part of the question,
+   * but another specific word of the question appears nowhere in the entry, as in "Did Morgan
+   * study physics?" against an entry about studying computer science.
+   */
+  partial: boolean;
+}
+
+/** What the lexical index finds in a question. */
+export interface LexicalAnalysis {
+  /** Entries containing any meaningful word of the question, in rank order. */
+  candidates: LexicalCandidate[];
+  /** Entities the question names, such as a project or employer. */
+  entityIds: string[];
+  /**
+   * Names in the question that no entry contains, such as "Python" or "MIT": capitalized words
+   * after the start of a sentence, words in capitals, and technical names such as C++.
+   */
+  unknownNames: string[];
 }
 
 const FIELD_BOOSTS = {
@@ -99,13 +118,25 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
   }
 
   retrieve(query: string): Promise<LexicalCandidate[]> {
-    return Promise.resolve(this.search(query));
+    return Promise.resolve(this.analyze(query).candidates);
   }
 
-  private search(query: string): LexicalCandidate[] {
+  /** Ranks entries for a question and reports what the question names. */
+  analyze(query: string): LexicalAnalysis {
     const key = questionKey(query);
-    if (!key) return [];
+    if (!key) return { candidates: [], entityIds: [], unknownNames: [] };
     const units = this.groupEntities(this.resolve(query));
+    const entityIds = [
+      ...new Set(units.flatMap(({ entityId }) => (entityId === undefined ? [] : [entityId]))),
+    ];
+    return {
+      candidates: this.search(key, units),
+      entityIds,
+      unknownNames: this.unknownNames(query),
+    };
+  }
+
+  private search(key: string, units: readonly Unit[]): LexicalCandidate[] {
     const relevance = this.relevance(units);
     const totalWeight = sum(units.map(({ weight }) => weight));
 
@@ -119,8 +150,12 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
         ({ entityId }) => entityId !== undefined && indexed.entry.entityIds.includes(entityId),
       );
       const score = (relevance.get(entryId) ?? 0) * coverage * (namesEntity ? ENTITY_BOOST : 1);
+      const specific = units.filter(({ generic }) => !generic);
+      const partial =
+        specific.some((unit) => covers(unit, indexed.curatedTerms)) &&
+        specific.some((unit) => !covers(unit, indexed.terms));
       // Rounding keeps floating-point noise from deciding ties.
-      candidates.push({ entryId, score: round(score), coverage: round(coverage), exact });
+      candidates.push({ entryId, score: round(score), coverage: round(coverage), exact, partial });
     }
     return candidates.sort(
       (a, b) =>
@@ -145,6 +180,26 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
       resolved.push({ matches, weight: APPROXIMATE_WEIGHT, generic });
     }
     return resolved;
+  }
+
+  /** Finds names in the question that no entry contains. See `LexicalAnalysis.unknownNames`. */
+  private unknownNames(query: string): string[] {
+    const names = new Set<string>();
+    for (const { 0: word, index } of query.matchAll(/[\p{L}\p{N}][\p{L}\p{N}.+#'’-]*/gu)) {
+      const sentenceStart = /(?:^|[.!?:]\s*)$/u.test(query.slice(0, index).trimEnd());
+      const isName =
+        (!sentenceStart && /^\p{Lu}/u.test(word)) ||
+        /^\p{Lu}{2,}$/u.test(word) ||
+        /[\p{N}+#]/u.test(word);
+      if (!isName) continue;
+      for (const { term, filler } of tokenize(word)) {
+        if (filler || this.nameTerms.has(term) || GENERIC_TERMS.has(term)) continue;
+        if (this.exactMatch(term) !== undefined || this.approximateMatches(term).length > 0)
+          continue;
+        names.add(term);
+      }
+    }
+    return [...names];
   }
 
   private exactMatch(term: string): string | undefined {
@@ -238,9 +293,12 @@ function questionKey(text: string): string {
 
 function coveredWeight(unit: Unit, { terms, curatedTerms }: IndexedEntry): number {
   // A generic word that merely appears in an answer says little about what the entry covers.
-  const searched = unit.generic ? curatedTerms : terms;
-  const covered = unit.terms.every(({ matches }) => matches.some((match) => searched.has(match)));
+  const covered = covers(unit, unit.generic ? curatedTerms : terms);
   return covered ? unit.weight * Math.min(...unit.terms.map(({ weight }) => weight)) : 0;
+}
+
+function covers(unit: Unit, terms: ReadonlySet<string>): boolean {
+  return unit.terms.every(({ matches }) => matches.some((match) => terms.has(match)));
 }
 
 function compareIds(a: string, b: string): number {

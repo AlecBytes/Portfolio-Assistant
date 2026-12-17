@@ -9,14 +9,13 @@ const modelUrl = 'assistant/model/';
 const form = document.querySelector<HTMLFormElement>('#search');
 const input = document.querySelector<HTMLInputElement>('#question');
 const status = document.querySelector('#semantic-status');
-const lexicalOutput = document.querySelector('#lexical');
+const answerOutput = document.querySelector('#answer');
 const semanticOutput = document.querySelector('#semantic');
-if (!form || !input || !status || !lexicalOutput || !semanticOutput) {
+if (!form || !input || !status || !answerOutput || !semanticOutput) {
   throw new Error('The demo page is missing elements.');
 }
 
 const knowledge: unknown = await (await fetch(`${knowledgeUrl}knowledge.json`)).json();
-const engine = createAssistantEngine(knowledge);
 const semantic = createSemanticRetriever({
   knowledgeUrl,
   modelUrl,
@@ -24,6 +23,8 @@ const semantic = createSemanticRetriever({
     status.textContent = describe(next);
   },
 });
+// The engine uses semantic search once it is ready, and answers lexically until then.
+const engine = createAssistantEngine(knowledge, { semantic });
 
 function describe(next: SemanticStatus): string {
   switch (next.state) {
@@ -41,17 +42,17 @@ function describe(next: SemanticStatus): string {
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   const question = input.value;
-  // Keyword search answers at once; semantic search follows when it is ready.
-  void engine.query(question).then((result) => {
-    lexicalOutput.textContent = JSON.stringify(result, null, 2);
-  });
+  answerOutput.textContent = '';
   semanticOutput.textContent = '';
-  semantic.retrieve(question).then(
-    (matches) => {
-      semanticOutput.textContent = JSON.stringify(matches, null, 2);
-    },
-    (error: unknown) => {
+  // The first question starts loading the model in the background; it does not wait for it.
+  semantic.load().catch(() => undefined);
+  void engine.query(question).then(async (result) => {
+    answerOutput.textContent = JSON.stringify(result, null, 2);
+    // Raw matches, for comparison. Asked after the engine, so that neither replaces the other.
+    try {
+      semanticOutput.textContent = JSON.stringify(await semantic.retrieve(question), null, 2);
+    } catch (error) {
       semanticOutput.textContent = `Not available: ${error instanceof Error ? error.message : String(error)}`;
-    },
-  );
+    }
+  });
 });

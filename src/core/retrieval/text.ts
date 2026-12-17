@@ -14,13 +14,13 @@ const words = (list: string) => list.trim().split(/\s+/);
  */
 const FILLERS = new Set(
   words(`
-    a about all also am an and any anything are as at be been being by ca can could described describe
-    detail details did do does doing done explain find for from gave get give had has have having he
-    hello her hers hey hi him his how i if in info information into is it its just know known knows
-    learn let like list look me more my next of on or our please s share she should show so some
-    something talk tell than thank thanks that the their them then there these they thing things this
-    those to up us use used uses using want was we were what when where which who whom whose will
-    wo with would you your
+    a about all also am an and any anything are as at be been being by ca can could currently day
+    days describe described detail details did do does doing done explain find for from gave get
+    give had has have having he hello her hers hey hi him his how i if in info information into is
+    it its just know known knows learn let like list look me more my next now nowadays of on or our
+    please s share she should show so some something talk tell than thank thanks that the their them
+    then there these they thing things this those to today up us use used uses using want was we
+    were what when where which who whom whose will with wo would you your
   `),
 );
 

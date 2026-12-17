@@ -1,6 +1,6 @@
 # Local semantic search
 
-**Implementation:** issue #5. Combining semantic and keyword results in the engine is issue #6.
+**Implementation:** issue #5. The engine combines semantic and keyword results as described in [retrieval](retrieval.md#hybrid-ranking) (issue #6).
 
 ## Purpose
 Improve paraphrase matching without sending text to inference services. Semantic retrieval ranks approved entries; it does not generate answers. Lexical search is the guaranteed fallback.
