@@ -1,0 +1,256 @@
+import MiniSearch from 'minisearch';
+import type { KnowledgeBase, KnowledgeEntry } from '../knowledge/types.js';
+import { hasSameLetters, isMistypedFiller, stem, tokenize } from './text.js';
+import type { RetrievalCandidate, Retriever } from './types.js';
+
+export interface LexicalCandidate extends RetrievalCandidate {
+  /** Share of the question's meaningful words that the entry contains, from 0 to 1. */
+  coverage: number;
+  /** The question is the entry's title or one of its aliases. */
+  exact: boolean;
+}
+
+const FIELD_BOOSTS = {
+  entityIds: 4,
+  aliases: 3,
+  title: 3,
+  keywords: 2.5,
+  category: 1.5,
+  answer: 1,
+};
+const FIELDS = Object.keys(FIELD_BOOSTS) as (keyof typeof FIELD_BOOSTS)[];
+
+const ENTITY_BOOST = 1.5;
+/** How much a corrected spelling counts compared with an exact word. */
+const APPROXIMATE_WEIGHT = 0.8;
+/**
+ * Words common to most portfolio questions. Together they count for little next to a specific
+ * word, so "Python experience" is mainly about Python.
+ */
+const GENERIC_WEIGHT = 0.25;
+const GENERIC_TERMS = new Set(
+  [
+    ...['app', 'application', 'background', 'build', 'built', 'company', 'create', 'develop'],
+    ...['experience', 'framework', 'job', 'knowledge', 'language', 'made', 'project', 'role'],
+    ...['skill', 'stack', 'tech', 'technology', 'tool', 'work', 'write', 'written'],
+  ].map(stem),
+);
+
+interface IndexedEntry {
+  entry: KnowledgeEntry;
+  terms: Set<string>;
+  /** Terms outside the answer text, where the owner chose them to describe the entry. */
+  curatedTerms: Set<string>;
+  questions: Set<string>;
+}
+
+/** A word of the question with the index terms it matches. */
+interface ResolvedTerm {
+  matches: string[];
+  weight: number;
+  generic: boolean;
+}
+
+/** One idea in the question: a word, or several words naming a known entity. */
+interface Unit {
+  terms: ResolvedTerm[];
+  /** Share of the question this idea accounts for, relative to the other units. */
+  weight: number;
+  generic: boolean;
+  entityId?: string;
+}
+
+/** Finds entries by their words. Works offline, with no model, network or browser features. */
+export class LexicalRetriever implements Retriever<LexicalCandidate> {
+  private readonly index = new MiniSearch<KnowledgeEntry>({
+    fields: FIELDS,
+    tokenize: contentTerms,
+    // "Node.js" is also found as "node".
+    processTerm: (term) => (term.endsWith('.js') ? [term, term.slice(0, -3)] : term),
+  });
+  private readonly entries = new Map<string, IndexedEntry>();
+  private readonly vocabulary = new Set<string>();
+  private readonly nameTerms: ReadonlySet<string>;
+  /** Entities named by several words, longest first. */
+  private readonly entityPhrases: { entityId: string; terms: string[] }[];
+
+  constructor(knowledgeBase: KnowledgeBase) {
+    const entityTerms = new Map<string, string[]>();
+    for (const entry of knowledgeBase.entries) {
+      const curated = [entry.title, entry.category, ...entry.entityIds];
+      curated.push(...entry.aliases, ...entry.keywords);
+      const curatedTerms = new Set(curated.flatMap(indexTerms));
+      const terms = new Set([...curatedTerms, ...indexTerms(entry.answer)]);
+      const questions = new Set([entry.title, ...entry.aliases].map(questionKey));
+      this.entries.set(entry.id, { entry, terms, curatedTerms, questions });
+      for (const term of terms) this.vocabulary.add(term);
+      for (const id of entry.entityIds) entityTerms.set(id, contentTerms(id));
+    }
+    this.index.addAll(knowledgeBase.entries);
+
+    const allEntityTerms = new Set([...entityTerms.values()].flat());
+    this.nameTerms = new Set(
+      contentTerms(knowledgeBase.profile.displayName).filter((term) => !allEntityTerms.has(term)),
+    );
+    this.entityPhrases = [...entityTerms]
+      .filter(([, terms]) => terms.length > 0)
+      .map(([entityId, terms]) => ({ entityId, terms }))
+      .sort((a, b) => b.terms.length - a.terms.length || compareIds(a.entityId, b.entityId));
+  }
+
+  retrieve(query: string): Promise<LexicalCandidate[]> {
+    return Promise.resolve(this.search(query));
+  }
+
+  private search(query: string): LexicalCandidate[] {
+    const key = questionKey(query);
+    if (!key) return [];
+    const units = this.groupEntities(this.resolve(query));
+    const relevance = this.relevance(units);
+    const totalWeight = sum(units.map(({ weight }) => weight));
+
+    const candidates: LexicalCandidate[] = [];
+    for (const [entryId, indexed] of this.entries) {
+      const exact = indexed.questions.has(key);
+      const covered = sum(units.map((unit) => coveredWeight(unit, indexed)));
+      if (!exact && covered === 0) continue;
+      const coverage = exact ? 1 : covered / totalWeight;
+      const namesEntity = units.some(
+        ({ entityId }) => entityId !== undefined && indexed.entry.entityIds.includes(entityId),
+      );
+      const score = (relevance.get(entryId) ?? 0) * coverage * (namesEntity ? ENTITY_BOOST : 1);
+      // Rounding keeps floating-point noise from deciding ties.
+      candidates.push({ entryId, score: round(score), coverage: round(coverage), exact });
+    }
+    return candidates.sort(
+      (a, b) =>
+        Number(b.exact) - Number(a.exact) || b.score - a.score || compareIds(a.entryId, b.entryId),
+    );
+  }
+
+  /** Matches each meaningful word of the question to the index, correcting small typos. */
+  private resolve(query: string): ResolvedTerm[] {
+    const terms = new Set(contentTerms(query).filter((term) => !this.nameTerms.has(term)));
+    const resolved: ResolvedTerm[] = [];
+    for (const term of terms) {
+      const generic = GENERIC_TERMS.has(term);
+      const exact = this.exactMatch(term);
+      if (exact !== undefined) {
+        resolved.push({ matches: [exact], weight: 1, generic });
+        continue;
+      }
+      const matches = this.approximateMatches(term);
+      // Checked last, so that a real word in the index wins over a mistyped filler.
+      if (matches.length === 0 && isMistypedFiller(term)) continue;
+      resolved.push({ matches, weight: APPROXIMATE_WEIGHT, generic });
+    }
+    return resolved;
+  }
+
+  private exactMatch(term: string): string | undefined {
+    if (this.vocabulary.has(term)) return term;
+    // "React.js" may be written as "React" in the knowledge base.
+    const library = term.endsWith('.js') ? term.slice(0, -3) : term;
+    return this.vocabulary.has(library) ? library : undefined;
+  }
+
+  /**
+   * Finds near spellings, strictly enough to keep different words apart: "Java" must not match
+   * "JavaScript", nor "React" match "reach". Short words and technical names are never approximated.
+   */
+  private approximateMatches(term: string): string[] {
+    if (!/^[a-z]{5,}$/.test(term)) return [];
+    const find = (options: { fuzzy?: number; prefix?: boolean }) =>
+      this.index
+        .search({ queries: [term], tokenize: (text) => [text], ...options })
+        .flatMap((result) => result.terms)
+        .filter((match) => match[0] === term[0]);
+
+    const isLong = term.length >= 8;
+    const matches = [
+      // In a shorter word, one replaced letter usually makes a different word.
+      ...find({ fuzzy: isLong ? 2 : 1 }).filter((match) => isLong || match.length !== term.length),
+      ...find({ fuzzy: 2 }).filter((match) => hasSameLetters(match, term)),
+      ...find({ prefix: true }).filter((match) => term.length >= match.length * 0.75),
+    ];
+    return [...new Set(matches)].sort();
+  }
+
+  /** Counts an entity's name as one idea, so that a long name cannot outweigh the question. */
+  private groupEntities(terms: readonly ResolvedTerm[]): Unit[] {
+    const units: Unit[] = [];
+    const genericCount = terms.filter(({ generic }) => generic).length;
+    let position = 0;
+    while (position < terms.length) {
+      const phrase = this.entityPhrases.find((candidate) =>
+        candidate.terms.every((term, offset) => terms[position + offset]?.matches.includes(term)),
+      );
+      const length = phrase?.terms.length ?? 1;
+      const unitTerms = terms.slice(position, position + length);
+      const generic = !phrase && unitTerms.every((term) => term.generic);
+      units.push({
+        terms: unitTerms,
+        weight: generic ? GENERIC_WEIGHT / genericCount : 1,
+        generic,
+        ...(phrase && { entityId: phrase.entityId }),
+      });
+      position += length;
+    }
+    return units;
+  }
+
+  private relevance(units: readonly Unit[]): Map<string, number> {
+    const terms = units.flatMap((unit) => unit.terms);
+    const weights = new Map(
+      terms.flatMap(({ matches, weight }) => matches.map((match) => [match, weight] as const)),
+    );
+    const results = this.index.search(
+      { queries: [...weights.keys()] },
+      {
+        boost: FIELD_BOOSTS,
+        tokenize: (text) => [text],
+        processTerm: (term) => term,
+        boostTerm: (term) => weights.get(term) ?? 1,
+      },
+    );
+    return new Map(results.map(({ id, score }) => [id as string, score]));
+  }
+}
+
+function contentTerms(text: string): string[] {
+  return tokenize(text)
+    .filter(({ filler }) => !filler)
+    .map(({ term }) => term);
+}
+
+function indexTerms(text: string): string[] {
+  return contentTerms(text).flatMap((term) =>
+    term.endsWith('.js') ? [term, term.slice(0, -3)] : [term],
+  );
+}
+
+/** Identifies a question regardless of case, punctuation and word endings. */
+function questionKey(text: string): string {
+  return tokenize(text)
+    .map(({ term }) => term)
+    .join(' ');
+}
+
+function coveredWeight(unit: Unit, { terms, curatedTerms }: IndexedEntry): number {
+  // A generic word that merely appears in an answer says little about what the entry covers.
+  const searched = unit.generic ? curatedTerms : terms;
+  const covered = unit.terms.every(({ matches }) => matches.some((match) => searched.has(match)));
+  return covered ? unit.weight * Math.min(...unit.terms.map(({ weight }) => weight)) : 0;
+}
+
+function compareIds(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function sum(values: readonly number[]): number {
+  return values.reduce((total, value) => total + value, 0);
+}
+
+function round(value: number): number {
+  return Math.round(value * 1e6) / 1e6;
+}

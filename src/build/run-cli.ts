@@ -1,8 +1,8 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { VERSION, type KnowledgeBaseIssue } from '../core/index.js';
-import { compileKnowledgeBase, KnowledgeBaseError } from './compile.js';
+import { KnowledgeBaseError, VERSION, type KnowledgeBaseIssue } from '../core/index.js';
+import { compileKnowledgeBase } from './compile.js';
 
 export interface CliOutput {
   stdout: (text: string) => void;

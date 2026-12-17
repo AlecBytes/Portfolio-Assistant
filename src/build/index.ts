@@ -1,7 +1,6 @@
 export {
   compileKnowledgeBase,
   KNOWLEDGE_FILE,
-  KnowledgeBaseError,
   MANIFEST_FILE,
   type ArtifactGenerator,
   type CompiledKnowledge,
@@ -10,4 +9,5 @@ export {
   type ManifestFile,
   type OutputFile,
 } from './compile.js';
+export { KnowledgeBaseError } from '../core/index.js';
 export { runCli, type CliOutput } from './run-cli.js';

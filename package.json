@@ -63,7 +63,8 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run verify:package"
   },
   "dependencies": {
-    "lit": "^3.3.3"
+    "lit": "^3.3.3",
+    "minisearch": "^7.2.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
