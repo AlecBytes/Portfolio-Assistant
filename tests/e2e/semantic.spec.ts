@@ -39,10 +39,16 @@ async function semanticMatches(page: Page): Promise<Match[]> {
   return JSON.parse((await output.textContent()) ?? '') as Match[];
 }
 
-async function lexicalStatus(page: Page): Promise<string> {
-  const output = page.locator('#lexical');
+interface EngineResult {
+  status: string;
+  mode?: string;
+  blocks?: { entryId: string }[];
+}
+
+async function engineResult(page: Page): Promise<EngineResult> {
+  const output = page.locator('#answer');
   await expect(output).toHaveText(/"status"/);
-  return (JSON.parse((await output.textContent()) ?? '') as { status: string }).status;
+  return JSON.parse((await output.textContent()) ?? '') as EngineResult;
 }
 
 test.describe('semantic search', () => {
@@ -57,7 +63,8 @@ test.describe('semantic search', () => {
 
     const started = Date.now();
     await ask(page, 'What school did Morgan graduate from?');
-    expect(await lexicalStatus(page)).toBe('unknown');
+    // The model is still loading, so the engine answers lexically at once.
+    expect(await engineResult(page)).toMatchObject({ status: 'unknown', mode: 'lexical' });
     expect((await semanticMatches(page))[0]?.entryId).toBe('education-degree');
     const coldMs = Date.now() - started;
     await expect(page.locator('#semantic-status')).toHaveText('ready');
@@ -73,7 +80,21 @@ test.describe('semantic search', () => {
       await ask(page, question);
       expect((await semanticMatches(page))[0]?.entryId, question).toBe(entryId);
       warm.push(Date.now() - start);
+      // With the model ready, the engine answers from approved entries using both searches.
+      expect(await engineResult(page), question).toMatchObject({
+        status: 'answered',
+        mode: 'hybrid',
+        blocks: [{ entryId }],
+      });
     }
+    await ask(page, 'What school did Morgan graduate from?');
+    expect(await engineResult(page)).toMatchObject({
+      status: 'answered',
+      blocks: [{ entryId: 'education-degree' }],
+    });
+    // A similar entry is not an answer to an unsupported question.
+    await ask(page, 'Does Morgan know Python?');
+    expect(await engineResult(page)).toMatchObject({ status: 'unknown', mode: 'hybrid' });
 
     // Each alias was embedded at build time in Node; the browser must produce the same vector.
     for (const { id, aliases } of sample.entries) {
@@ -149,7 +170,7 @@ test.describe('keyword search keeps working when semantic search fails', () => {
       await breakIt(page);
       await page.goto('./');
       await ask(page, 'Where does Morgan work?');
-      expect(await lexicalStatus(page)).toBe('answered');
+      expect(await engineResult(page)).toMatchObject({ status: 'answered', mode: 'lexical' });
       await expect(page.locator('#semantic-status')).toHaveText(`unavailable (${reason})`, {
         timeout: 60_000,
       });
@@ -157,7 +178,7 @@ test.describe('keyword search keeps working when semantic search fails', () => {
 
       // Keyword search still answers after the failure.
       await ask(page, 'What is Trail Log?');
-      await expect(page.locator('#lexical')).toContainText('project-trail-log');
+      await expect(page.locator('#answer')).toContainText('project-trail-log');
       expect(network.thirdParty).toEqual([]);
       // Other downloads may still be in flight after the failure.
       await page.unrouteAll({ behavior: 'ignoreErrors' });

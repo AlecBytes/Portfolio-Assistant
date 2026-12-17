@@ -7,5 +7,6 @@ ADRs capture why consequential decisions were made. Feature specs describe what 
 - [0003 – Package scaffold and tooling](0003-scaffold-tooling.md)
 - [0004 – Gate lexical answers on question coverage](0004-coverage-gated-lexical-answers.md)
 - [0005 – Run the embedding model with ONNX Runtime Web directly](0005-onnx-runtime-without-transformers-js.md)
+- [0006 – Lexical evidence decides; semantic similarity fills gaps](0006-lexical-first-hybrid-answers.md)
 
 These initial records reflect the roadmap; exact implementation choices remain subject to validation and owner review.

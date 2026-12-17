@@ -25,6 +25,8 @@ describe('answers', () => {
     const entry = sample.entries.find(({ id }) => id === 'project-trail-log');
     expect(result).toMatchObject({
       status: 'answered',
+      mode: 'lexical',
+      sources: entry?.sources,
       blocks: [
         {
           entryId: 'project-trail-log',
@@ -71,7 +73,7 @@ describe('answers', () => {
   test('an alias made only of common words still works', async () => {
     const about = withEntries(createEntry('about', { aliases: ['Who is Morgan?'] }));
     expect(answerIds(await about.query('who is morgan'))).toEqual(['about']);
-    expect((await about.query('who are you')).status).toBe('unknown');
+    expect((await about.query('who is she')).status).toBe('unknown');
   });
 
   test('a library matches with or without its .js suffix', async () => {
@@ -90,6 +92,7 @@ describe('abstaining', () => {
   test.each(['', '  \n '])('treats %j as empty', async (question) => {
     expect(await engine.query(question)).toEqual({
       status: 'unknown',
+      mode: 'lexical',
       reason: 'empty',
       suggestions: sample.suggestedQuestions,
     });
@@ -105,6 +108,7 @@ describe('abstaining', () => {
     const result = await engine.query('Does Morgan know COBOL?');
     expect(result).toEqual({
       status: 'unknown',
+      mode: 'lexical',
       reason: 'no-match',
       suggestions: sample.suggestedQuestions,
     });
@@ -123,6 +127,7 @@ describe('ambiguity', () => {
     for (const entries of [twins, [...twins].reverse()]) {
       expect(await withEntries(...entries).query('fictional organizer')).toMatchObject({
         status: 'clarify',
+        reason: 'ambiguous',
         candidates: [{ entryId: 'a' }, { entryId: 'b' }],
         suggestions: ['Alpha', 'Beta'],
       });
@@ -156,8 +161,13 @@ describe('configuration', () => {
   });
 
   test.each([0, -1, 1.1, NaN])('rejects a threshold of %s', (value) => {
-    expect(() => createAssistantEngine(sample, { minCoverage: value })).toThrow(RangeError);
-    expect(() => createAssistantEngine(sample, { ambiguityRatio: value })).toThrow(RangeError);
+    for (const name of ['minCoverage', 'ambiguityRatio', 'minSimilarity', 'similarityMargin']) {
+      expect(() => createAssistantEngine(sample, { [name]: value })).toThrow(RangeError);
+    }
+  });
+
+  test.each([0, -1, 60_001, NaN])('rejects a semantic wait of %s ms', (value) => {
+    expect(() => createAssistantEngine(sample, { semanticWaitMs: value })).toThrow(RangeError);
   });
 
   test('rejects an invalid knowledge base', () => {

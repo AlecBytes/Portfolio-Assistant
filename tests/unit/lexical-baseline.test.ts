@@ -15,8 +15,12 @@ const { cases } = JSON.parse(
 const engine = createAssistantEngine(readSample());
 
 async function ask(question: string) {
+  // Each case is a new conversation.
+  engine.reset();
   const result = await engine.query(question);
-  if (result.status === 'unknown') return { status: result.status, ids: [] };
+  if (result.status === 'unknown' || result.status === 'message') {
+    return { status: result.status, ids: [] };
+  }
   const found = result.status === 'answered' ? result.blocks : result.candidates;
   return { status: result.status, ids: found.map(({ entryId }) => entryId).sort() };
 }
