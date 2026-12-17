@@ -2,7 +2,7 @@
 
 A planned open-source, browser-only portfolio and résumé assistant. Visitors will be able to ask natural-language questions about a developer's professional background and receive answers grounded in owner-approved public content, without external inference APIs, API keys, or a chatbot backend.
 
-**Status:** Early development. The package structure, build and tests are in place, but question answering and the chat interface are not implemented yet. The goals below describe the intended beta, not shipped features.
+**Status:** Early development. You can write, validate and compile a knowledge base, but question answering and the chat interface are not implemented yet. The goals below describe the intended beta, not shipped features.
 
 ## Project goals
 
@@ -16,10 +16,10 @@ A planned open-source, browser-only portfolio and résumé assistant. Visitors w
 
 | Import                                     | Contents                                                                          |
 | ------------------------------------------ | --------------------------------------------------------------------------------- |
-| `@alecbytes/portfolio-assistant`           | Headless core. No DOM, network or model access.                                   |
+| `@alecbytes/portfolio-assistant`           | Headless core: knowledge base types and validation. No DOM, network or model access. |
 | `@alecbytes/portfolio-assistant/ui`        | Component class and `definePortfolioAssistant()`. Registers nothing on import.    |
 | `@alecbytes/portfolio-assistant/ui/define` | Registers `<portfolio-assistant>` on import.                                      |
-| `@alecbytes/portfolio-assistant/build`     | Build-time tools, Node only. Also available as the `portfolio-assistant` command. |
+| `@alecbytes/portfolio-assistant/build`     | Knowledge base compiler, Node only. Also available as the `portfolio-assistant` command. |
 
 ## Try the demo
 
@@ -31,6 +31,18 @@ npm run dev
 ```
 
 The demo currently shows a placeholder component.
+
+## Knowledge base
+
+The assistant's answers come from a JSON file you write. Everything in it becomes public, so include only facts you would publish on your website. [docs/knowledge-base.md](docs/knowledge-base.md) describes the format and the commands that check and compile it.
+
+To try the commands on the fictional sample from a clone of this repository:
+
+```sh
+npm run build:lib
+node dist/build/cli.js validate examples/demo/knowledge-base.json
+node dist/build/cli.js compile examples/demo/knowledge-base.json --out compiled
+```
 
 ## Documentation
 

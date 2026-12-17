@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "profile": { "displayName": "Morgan Example", "locale": "en" },
+  "suggestedQuestions": [
+    "What projects has Morgan built?",
+    "Where does Morgan work?",
+    "What did Morgan study?"
+  ],
+  "entries": [
+    {
+      "id": "experience-northwind",
+      "title": "Software engineer at Northwind Sample Co.",
+      "answer": "Morgan has worked as a software engineer at Northwind Sample Co. since 2021, building internal scheduling tools with TypeScript and PostgreSQL.",
+      "category": "experience",
+      "entityIds": ["northwind-sample-co"],
+      "aliases": ["Where does Morgan work?", "What is Morgan's current job?"],
+      "keywords": ["work", "job", "employer", "TypeScript", "PostgreSQL"],
+      "sources": [{ "label": "Work history", "url": "https://example.com/experience" }],
+      "relatedIds": ["skills-languages"]
+    },
+    {
+      "id": "education-degree",
+      "title": "Computer science degree",
+      "answer": "Morgan earned a bachelor's degree in computer science from Sample State University in 2020.",
+      "category": "education",
+      "entityIds": ["sample-state-university"],
+      "aliases": ["What did Morgan study?", "Where did Morgan go to college?"],
+      "keywords": ["education", "university", "degree"],
+      "sources": [{ "label": "Education", "url": "https://example.com/education" }]
+    },
+    {
+      "id": "skills-languages",
+      "title": "Programming languages",
+      "answer": "Morgan uses TypeScript and SQL professionally, and has used C# in personal projects.",
+      "category": "skills",
+      "aliases": ["What programming languages does Morgan know?", "What is Morgan's tech stack?"],
+      "keywords": ["TypeScript", "SQL", "C#", "languages"],
+      "sources": [{ "label": "Skills", "url": "https://example.com/skills" }],
+      "relatedIds": ["experience-northwind", "project-task-organizer", "project-trail-log"]
+    },
+    {
+      "id": "project-task-organizer",
+      "title": "Task Organizer",
+      "answer": "Task Organizer is a personal project by Morgan: a web app for planning a week of tasks, built with TypeScript and Lit. It is released and works offline.",
+      "category": "projects",
+      "entityIds": ["task-organizer"],
+      "aliases": ["What is Task Organizer?", "What is Task Organizer built with?"],
+      "keywords": ["web app", "TypeScript", "Lit", "offline"],
+      "sources": [
+        { "label": "Task Organizer details", "url": "https://example.com/projects/task-organizer" }
+      ],
+      "relatedIds": ["project-trail-log"]
+    },
+    {
+      "id": "project-trail-log",
+      "title": "Trail Log",
+      "answer": "Trail Log is a personal project by Morgan: a desktop app for recording hikes, built with C# and .NET. It is still in development and has not been released.",
+      "category": "projects",
+      "entityIds": ["trail-log"],
+      "aliases": ["What is Trail Log?", "What is Trail Log built with?"],
+      "keywords": ["desktop app", "C#", ".NET", "hiking"],
+      "sources": [
+        { "label": "Trail Log details", "url": "https://example.com/projects/trail-log" }
+      ],
+      "relatedIds": ["project-task-organizer"]
+    },
+    {
+      "id": "contact",
+      "title": "Contact Morgan",
+      "answer": "The best way to reach Morgan is the contact form on the website.",
+      "category": "contact",
+      "aliases": ["How can I contact Morgan?", "How do I get in touch?"],
+      "keywords": ["contact", "message", "hire"],
+      "sources": [{ "label": "Contact form", "url": "https://example.com/contact" }]
+    }
+  ]
+}
