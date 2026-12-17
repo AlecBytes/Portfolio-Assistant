@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 
-// Library build. The demo has its own config in examples/demo.
+// Library build. The worker (vite.worker.config.ts) and the demo (examples/demo) have their own.
 export default defineConfig({
   publicDir: false,
   build: {
@@ -10,6 +10,7 @@ export default defineConfig({
     lib: {
       entry: {
         'core/index': 'src/core/index.ts',
+        'semantic/index': 'src/semantic/index.ts',
         'ui/index': 'src/ui/index.ts',
         'ui/define': 'src/ui/define.ts',
         'build/index': 'src/build/index.ts',
@@ -18,7 +19,13 @@ export default defineConfig({
       formats: ['es'],
     },
     rolldownOptions: {
-      external: [/^node:/, /^lit(\/|$)/, 'minisearch'],
+      external: [
+        /^node:/,
+        /^lit(\/|$)/,
+        'minisearch',
+        /^onnxruntime-web(\/|$)/,
+        '@huggingface/tokenizers',
+      ],
       output: {
         entryFileNames: '[name].js',
         chunkFileNames: 'chunks/[name]-[hash].js',

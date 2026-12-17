@@ -80,6 +80,8 @@ The limits are exported as `KNOWLEDGE_BASE_LIMITS`.
 ```sh
 portfolio-assistant validate knowledge-base.json
 portfolio-assistant compile knowledge-base.json --out public/assistant
+portfolio-assistant prepare-model --out public/assistant/model
+portfolio-assistant compile knowledge-base.json --semantic public/assistant/model --out public/assistant
 ```
 The exit code is 0 on success, 1 for an invalid knowledge base or a file problem, and 2 for incorrect usage. `compile` writes nothing if the source is invalid. A JSON syntax error may show a few characters around the mistake.
 
@@ -90,15 +92,15 @@ The exit code is 0 on success, 1 for an invalid knowledge base or a file problem
 
 The same content always produces identical files, whatever the order of entries or fields in the source. Any change to the content changes `contentHash`.
 
-### Adding derived files
-`compileKnowledgeBase(data, generators)` from `@alecbytes/portfolio-assistant/build` accepts artifact generators. Each receives the normalized knowledge base and its `contentHash`, and returns files and metadata that are recorded under `artifacts` in the manifest. This is the extension point for embeddings.
+With `--semantic`, `compile` also writes vectors for semantic search, using the model files from `prepare-model`. See [Semantic search](semantic-search.md#build-pipeline).
 
-Planned for issue #5: semantic compilation adds model identity/revision, dtype, pooling/normalization, dimensions and vector mapping. Define a floating-point reproducibility tolerance for embeddings. Fail on a mismatched or stale index rather than pairing vectors with changed records. Keep build-time dependencies separate from browser entry points.
+### Adding derived files
+`compileKnowledgeBase(data, generators)` from `@alecbytes/portfolio-assistant/build` accepts artifact generators. Each receives the normalized knowledge base and its `contentHash`, and returns files and metadata that are recorded under `artifacts` in the manifest. `semanticArtifact(modelDir)` is the generator for semantic vectors.
 
 ## Content workflow
 1. Edit approved JSON or deterministically derive records from current public structured content.
 2. Validate and review entries, source links and question variants.
-3. Compile whenever the content changes. Once semantic search exists (#5), also regenerate embeddings when content or model settings change.
+3. Compile whenever the content changes, with `--semantic` if the site uses semantic search.
 4. Deploy matching versioned data and assets together; test typical and unsupported questions.
 
 No runtime fetching of live résumés, scraping, private records or PDF parsing. Anyone can read delivered data and vectors. See [privacy](privacy-security.md).

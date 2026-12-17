@@ -3,3 +3,4 @@ package-lock.json
 playwright-report/
 test-results/
 *.md
+examples/demo/public/assistant/

@@ -2,7 +2,7 @@
 
 A planned open-source, browser-only portfolio and résumé assistant. Visitors will be able to ask natural-language questions about a developer's professional background and receive answers grounded in owner-approved public content, without external inference APIs, API keys, or a chatbot backend.
 
-**Status:** Early development. You can compile a knowledge base and answer questions from it with keyword search. Semantic search, follow-up questions and the chat interface are not implemented yet. The goals below describe the intended beta, not shipped features.
+**Status:** Early development. You can compile a knowledge base, answer questions from it with keyword search, and run semantic search in the browser. Combining the two, follow-up questions and the chat interface are not implemented yet. The goals below describe the intended beta, not shipped features.
 
 ## Project goals
 
@@ -17,6 +17,7 @@ A planned open-source, browser-only portfolio and résumé assistant. Visitors w
 | Import                                     | Contents                                                                          |
 | ------------------------------------------ | --------------------------------------------------------------------------------- |
 | `@alecbytes/portfolio-assistant`           | Headless core: question answering and knowledge base validation. No DOM, network or model access. |
+| `@alecbytes/portfolio-assistant/semantic`  | Optional semantic search in a Web Worker, using model files served from your site. |
 | `@alecbytes/portfolio-assistant/ui`        | Component class and `definePortfolioAssistant()`. Registers nothing on import.    |
 | `@alecbytes/portfolio-assistant/ui/define` | Registers `<portfolio-assistant>` on import.                                      |
 | `@alecbytes/portfolio-assistant/build`     | Knowledge base compiler, Node only. Also available as the `portfolio-assistant` command. |
@@ -27,8 +28,11 @@ Needs Node 24 (see [.nvmrc](.nvmrc)).
 
 ```sh
 npm ci
+npm run build
 npm run dev
 ```
+
+The first build downloads the 23 MB embedding model once.
 
 The demo currently shows a placeholder component.
 
@@ -53,7 +57,7 @@ const engine = createAssistantEngine(knowledgeBase);
 const result = await engine.query('Where does Morgan work?');
 ```
 
-The result is an approved answer with its sources, a choice between similar entries, or `unknown` when nothing in the knowledge base answers the question. [docs/retrieval.md](docs/retrieval.md) describes results, options and matching.
+The result is an approved answer with its sources, a choice between similar entries, or `unknown` when nothing in the knowledge base answers the question. [docs/retrieval.md](docs/retrieval.md) describes results, options and matching. [docs/semantic-search.md](docs/semantic-search.md) covers the optional semantic search, which finds paraphrases using a 23 MB model that browsers load from your own site.
 
 ## Documentation
 

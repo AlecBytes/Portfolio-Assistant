@@ -5,7 +5,12 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['**/dist/', 'playwright-report/', 'test-results/']),
+  globalIgnores([
+    '**/dist/',
+    'examples/demo/public/assistant/',
+    'playwright-report/',
+    'test-results/',
+  ]),
   js.configs.recommended,
   {
     files: ['**/*.ts'],

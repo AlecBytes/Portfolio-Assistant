@@ -11,6 +11,21 @@
       <h1>Portfolio Assistant demo</h1>
       <p>Morgan Example is a fictional person.</p>
       <portfolio-assistant heading="Ask about Morgan Example"></portfolio-assistant>
+
+      <!-- Temporary test page for the engine and semantic search, until the chat interface (#7). -->
+      <section aria-labelledby="search-heading">
+        <h2 id="search-heading">Search comparison</h2>
+        <form id="search">
+          <label for="question">Question</label>
+          <input id="question" name="question" autocomplete="off" />
+          <button>Search</button>
+        </form>
+        <p>Semantic search: <output id="semantic-status">not loaded</output></p>
+        <h3>Keyword search</h3>
+        <pre id="lexical"></pre>
+        <h3>Semantic search</h3>
+        <pre id="semantic"></pre>
+      </section>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>
