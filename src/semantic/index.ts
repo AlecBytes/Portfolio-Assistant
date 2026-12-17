@@ -53,6 +53,8 @@ export interface SemanticRetriever extends Retriever<SemanticMatch> {
   load: () => Promise<void>;
   /** Stops the worker and rejects pending queries. The retriever cannot be used again. */
   dispose: () => void;
+  /** Calls `listener` whenever `status` changes, until the returned function is called. */
+  subscribe: (listener: (status: SemanticStatus) => void) => () => void;
 }
 
 interface PendingQuery {
@@ -82,10 +84,12 @@ export function createSemanticRetriever(options: SemanticRetrieverOptions): Sema
   let active: (PendingQuery & { id: number; timer: ReturnType<typeof setTimeout> }) | undefined;
   let queued: PendingQuery | undefined;
   let nextId = 1;
+  const listeners = new Set<(status: SemanticStatus) => void>();
 
   function setStatus(next: SemanticStatus): void {
     status = next;
     options.onStatus?.(next);
+    for (const listener of [...listeners]) listener(next);
   }
 
   /** Stops everything. Pending queries are rejected with the given reason. */
@@ -224,6 +228,11 @@ export function createSemanticRetriever(options: SemanticRetrieverOptions): Sema
       if (status.state !== 'disposed') {
         shutDown({ state: 'disposed' }, 'disposed', 'The retriever was disposed.');
       }
+      listeners.clear();
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
     },
   };
 }

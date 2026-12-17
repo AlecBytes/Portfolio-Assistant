@@ -18,7 +18,7 @@ npx playwright install chromium
 | `npm run preview`        | Serves the built demo                                                     |
 | `npm test`               | Runs unit tests                                                           |
 | `npm run test:model`     | Runs the real embedding model in Node; run `npm run build` first          |
-| `npm run test:e2e`       | Runs browser tests against the built demo; run `npm run build` first |
+| `npm run test:e2e`       | Runs browser tests against the built demo and the component test pages; run `npm run build` first |
 | `npm run lint`           | Runs ESLint                                                               |
 | `npm run typecheck`      | Type-checks each part of the source with its own allowed globals          |
 | `npm run format`         | Formats code and config                                                   |

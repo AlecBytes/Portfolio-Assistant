@@ -1,6 +1,6 @@
 # Coding agent instructions
 
-Portfolio Assistant is a reusable, browser-only portfolio question-answering library. The package scaffold, knowledge base tools, and the engine with lexical and semantic retrieval, hybrid answers and follow-up context exist; the other MVP features are specified in the docs but not implemented yet.
+Portfolio Assistant is a reusable, browser-only portfolio question-answering library. The package scaffold, knowledge base tools, and the engine with lexical and semantic retrieval, hybrid answers and follow-up context, and the chat Web Component exist; the other MVP features are specified in the docs but not implemented yet.
 
 ## Read only what you need
 Read [product goals](docs/product.md) and the relevant GitHub issue first. Use [documentation index](docs/README.md) to select feature-specific files. Read architecture only for cross-cutting changes. Do not load every document by default.

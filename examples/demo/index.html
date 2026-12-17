@@ -5,27 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Portfolio Assistant demo</title>
     <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 1rem;
+      }
+      fieldset {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        margin-block: 1rem;
+      }
+    </style>
   </head>
   <body>
     <main>
       <h1>Portfolio Assistant demo</h1>
-      <p>Morgan Example is a fictional person.</p>
+      <p>
+        Morgan Example is a fictional person. The assistant answers only with approved text from a
+        knowledge base, searched in your browser. Nothing you type leaves this page.
+      </p>
+      <form id="appearance">
+        <fieldset>
+          <legend>Layout</legend>
+          <label><input type="radio" name="mode" value="inline" checked /> Inline</label>
+          <label><input type="radio" name="mode" value="floating" /> Floating button</label>
+        </fieldset>
+        <fieldset>
+          <legend>Theme</legend>
+          <label><input type="radio" name="theme" value="system" checked /> System</label>
+          <label><input type="radio" name="theme" value="light" /> Light</label>
+          <label><input type="radio" name="theme" value="dark" /> Dark</label>
+        </fieldset>
+      </form>
       <portfolio-assistant heading="Ask about Morgan Example"></portfolio-assistant>
-
-      <!-- Temporary test page for the engine and semantic search, until the chat interface (#7). -->
-      <section aria-labelledby="search-heading">
-        <h2 id="search-heading">Search comparison</h2>
-        <form id="search">
-          <label for="question">Question</label>
-          <input id="question" name="question" autocomplete="off" />
-          <button>Search</button>
-        </form>
-        <p>Semantic search: <output id="semantic-status">not loaded</output></p>
-        <h3>Engine result</h3>
-        <pre id="answer"></pre>
-        <h3>Semantic matches</h3>
-        <pre id="semantic"></pre>
-      </section>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>

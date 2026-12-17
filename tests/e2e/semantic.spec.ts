@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { ask, guardNetwork, questionBox } from './helpers.js';
 
 interface Match {
   entryId: string;
@@ -8,99 +9,75 @@ interface Match {
 
 const sample = JSON.parse(
   readFileSync(new URL('../../examples/demo/knowledge-base.json', import.meta.url), 'utf8'),
-) as { entries: { id: string; aliases: string[] }[] };
+) as { entries: { id: string; answer: string; aliases: string[] }[] };
 
-/** Blocks and records every request to another origin, including requests from workers. */
-async function guardNetwork(context: BrowserContext, origin: string) {
-  const thirdParty: string[] = [];
-  const sameOrigin: { url: string; bytes: number }[] = [];
-  await context.route('**/*', async (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin !== origin && url.protocol !== 'data:') {
-      thirdParty.push(url.href);
-      await route.abort();
-      return;
-    }
-    const response = await route.fetch();
-    sameOrigin.push({ url: url.pathname, bytes: (await response.body()).byteLength });
-    await route.fulfill({ response });
-  });
-  return { thirdParty, sameOrigin };
+function answerOf(entryId: string): string {
+  const entry = sample.entries.find(({ id }) => id === entryId);
+  if (!entry) throw new Error(entryId);
+  return entry.answer;
 }
 
-async function ask(page: Page, question: string) {
-  await page.getByLabel('Question').fill(question);
-  await page.getByRole('button', { name: 'Search' }).click();
+const NO_MATCH = "I don't have an approved answer to that";
+
+/** The state of the semantic retriever the demo gave the component. */
+function semanticState(page: Page): Promise<string | undefined> {
+  return page.evaluate(() => document.querySelector('portfolio-assistant')?.semantic?.status.state);
 }
 
-async function semanticMatches(page: Page): Promise<Match[]> {
-  const output = page.locator('#semantic');
-  await expect(output).toHaveText(/\S/, { timeout: 60_000 });
-  return JSON.parse((await output.textContent()) ?? '') as Match[];
-}
-
-interface EngineResult {
-  status: string;
-  mode?: string;
-  blocks?: { entryId: string }[];
-}
-
-async function engineResult(page: Page): Promise<EngineResult> {
-  const output = page.locator('#answer');
-  await expect(output).toHaveText(/"status"/);
-  return JSON.parse((await output.textContent()) ?? '') as EngineResult;
+/** Raw semantic matches, asked through the component's retriever. */
+function semanticMatches(page: Page, question: string): Promise<Match[]> {
+  return page.evaluate(
+    async (text) =>
+      (await document.querySelector('portfolio-assistant')?.semantic?.retrieve(text)) as Match[],
+    question,
+  );
 }
 
 test.describe('semantic search', () => {
   test.setTimeout(120_000);
 
-  test('finds paraphrases from local files only', async ({ page, context, baseURL }) => {
+  test('finds paraphrases from local files only, and keeps questions private', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
     const origin = new URL(baseURL ?? '').origin;
     const network = await guardNetwork(context, origin);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('./');
+    expect(await semanticState(page)).toBe('idle');
 
     const started = Date.now();
-    await ask(page, 'What school did Morgan graduate from?');
-    // The model is still loading, so the engine answers lexically at once.
-    expect(await engineResult(page)).toMatchObject({ status: 'unknown', mode: 'lexical' });
-    expect((await semanticMatches(page))[0]?.entryId).toBe('education-degree');
+    // Focusing the question box starts the model; the first answer does not wait for it.
+    const first = await ask(page, 'What school did Morgan graduate from? zebrasentinel');
+    await expect(first).toContainText(NO_MATCH);
+    await expect(page.locator('.status')).toContainText('Loading smarter matching');
+    await expect.poll(() => semanticState(page), { timeout: 60_000 }).toBe('ready');
     const coldMs = Date.now() - started;
-    await expect(page.locator('#semantic-status')).toHaveText('ready');
+    await expect(page.getByRole('status')).toHaveText('Smarter matching is ready.');
+    // The answer already shown is not replaced.
+    await expect(first).toContainText(NO_MATCH);
 
     const paraphrases = {
       'Who employs Morgan these days?': 'experience-northwind',
       "What's the best way of sending Morgan an email?": 'contact',
       'Has Morgan made any software for hikers?': 'project-trail-log',
+      'What school did Morgan graduate from?': 'education-degree',
     };
     const warm: number[] = [];
     for (const [question, entryId] of Object.entries(paraphrases)) {
       const start = Date.now();
-      await ask(page, question);
-      expect((await semanticMatches(page))[0]?.entryId, question).toBe(entryId);
+      await expect(await ask(page, question), question).toContainText(answerOf(entryId));
       warm.push(Date.now() - start);
-      // With the model ready, the engine answers from approved entries using both searches.
-      expect(await engineResult(page), question).toMatchObject({
-        status: 'answered',
-        mode: 'hybrid',
-        blocks: [{ entryId }],
-      });
     }
-    await ask(page, 'What school did Morgan graduate from?');
-    expect(await engineResult(page)).toMatchObject({
-      status: 'answered',
-      blocks: [{ entryId: 'education-degree' }],
-    });
     // A similar entry is not an answer to an unsupported question.
-    await ask(page, 'Does Morgan know Python?');
-    expect(await engineResult(page)).toMatchObject({ status: 'unknown', mode: 'hybrid' });
+    await expect(await ask(page, 'Does Morgan know Python?')).toContainText(NO_MATCH);
 
     // Each alias was embedded at build time in Node; the browser must produce the same vector.
     for (const { id, aliases } of sample.entries) {
       for (const alias of aliases) {
-        await ask(page, alias);
-        const [best] = await semanticMatches(page);
+        const [best] = await semanticMatches(page, alias);
         expect(best?.entryId, alias).toBe(id);
         expect(best?.score, alias).toBeGreaterThan(0.9999);
       }
@@ -108,29 +85,40 @@ test.describe('semantic search', () => {
 
     expect(network.thirdParty).toEqual([]);
     expect(errors).toEqual([]);
-    const paths = network.sameOrigin.map(({ url }) => url);
-    expect(paths.every((path) => path.startsWith('/Portfolio-Assistant/'))).toBe(true);
-    expect(paths).toContain('/Portfolio-Assistant/assistant/model/model_quantized.onnx');
-    // No question text appears in any request.
-    expect(paths.join(' ')).not.toMatch(/school|graduate|employs/i);
+    const urls = network.sameOrigin.map(({ url }) => new URL(url).pathname);
+    expect(urls.every((path) => path.startsWith('/Portfolio-Assistant/'))).toBe(true);
+    expect(urls).toContain('/Portfolio-Assistant/assistant/model/model_quantized.onnx');
+    // No question text appears in any request URL or body.
+    const sent = network.sameOrigin.map(({ url, body }) => `${url} ${body}`).join(' ');
+    expect(sent).not.toMatch(/zebrasentinel|school|graduate|employs|hikers/i);
+    expect(network.sameOrigin.filter(({ body }) => body)).toEqual([]);
+
+    // Nothing about the conversation is stored.
+    const stored = await page.evaluate(async () => ({
+      local: localStorage.length,
+      session: sessionStorage.length,
+      cookies: document.cookie,
+      databases: (await indexedDB.databases()).length,
+      caches: (await caches.keys()).length,
+    }));
+    expect(stored).toEqual({ local: 0, session: 0, cookies: '', databases: 0, caches: 0 });
 
     const assistantBytes = network.sameOrigin
       .filter(({ url }) => url.includes('/assistant/'))
       .reduce((total, { bytes }) => total + bytes, 0);
-    const summary = `assistant files ${(assistantBytes / 1e6).toFixed(1)} MB uncompressed; first query ${String(coldMs)} ms; warm queries ${warm.join(', ')} ms`;
+    const summary = `assistant files ${(assistantBytes / 1e6).toFixed(1)} MB uncompressed; model ready ${String(coldMs)} ms after the first question; warm questions ${warm.join(', ')} ms`;
     test.info().annotations.push({ type: 'measurement', description: summary });
     console.log(summary);
   });
 });
 
-test.describe('keyword search keeps working when semantic search fails', () => {
-  const failures: [string, (page: Page) => Promise<void>, string][] = [
+test.describe('keyword matching keeps working when semantic search fails', () => {
+  const failures: [string, (page: Page) => Promise<void>][] = [
     [
       'missing model',
       async (page) => {
         await page.route('**/model_quantized.onnx', (route) => route.fulfill({ status: 404 }));
       },
-      'missing-asset',
     ],
     [
       'changed model',
@@ -139,14 +127,12 @@ test.describe('keyword search keeps working when semantic search fails', () => {
           route.fulfill({ body: Buffer.alloc(22_972_370) }),
         );
       },
-      'invalid-asset',
     ],
     [
       'missing worker',
       async (page) => {
         await page.route('**/semantic-worker.js', (route) => route.fulfill({ status: 404 }));
       },
-      'worker-error',
     ],
     [
       'vectors from other content',
@@ -160,25 +146,29 @@ test.describe('keyword search keeps working when semantic search fails', () => {
           await route.fulfill({ response, json: manifest });
         });
       },
-      'index-mismatch',
     ],
   ];
 
-  for (const [name, breakIt, reason] of failures) {
+  for (const [name, breakIt] of failures) {
     test(name, async ({ page, context, baseURL }) => {
       const network = await guardNetwork(context, new URL(baseURL ?? '').origin);
       await breakIt(page);
       await page.goto('./');
-      await ask(page, 'Where does Morgan work?');
-      expect(await engineResult(page)).toMatchObject({ status: 'answered', mode: 'lexical' });
-      await expect(page.locator('#semantic-status')).toHaveText(`unavailable (${reason})`, {
+      await expect(await ask(page, 'Where does Morgan work?')).toContainText(
+        answerOf('experience-northwind'),
+      );
+      await expect(page.locator('.status')).toHaveText('Using keyword matching only.', {
         timeout: 60_000,
       });
-      await expect(page.locator('#semantic')).toHaveText(/Not available/);
+      await expect(page.getByRole('status')).toHaveText(
+        'Smarter matching is unavailable. Keyword matching still works.',
+      );
 
-      // Keyword search still answers after the failure.
-      await ask(page, 'What is Trail Log?');
-      await expect(page.locator('#answer')).toContainText('project-trail-log');
+      // Keyword matching still answers after the failure.
+      await expect(await ask(page, 'What is Trail Log?')).toContainText(
+        answerOf('project-trail-log'),
+      );
+      await expect(questionBox(page)).toBeEnabled();
       expect(network.thirdParty).toEqual([]);
       // Other downloads may still be in flight after the failure.
       await page.unrouteAll({ behavior: 'ignoreErrors' });

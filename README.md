@@ -2,7 +2,7 @@
 
 A planned open-source, browser-only portfolio and résumé assistant. Visitors will be able to ask natural-language questions about a developer's professional background and receive answers grounded in owner-approved public content, without external inference APIs, API keys, or a chatbot backend.
 
-**Status:** Early development. You can compile a knowledge base and answer questions from it with keyword search and, when the model has loaded, semantic search in the browser, including follow-up and compound questions. The chat interface is not implemented yet. The goals below describe the intended beta, not shipped features.
+**Status:** Early development. You can compile a knowledge base and answer questions from it with keyword search and, when the model has loaded, semantic search in the browser, including follow-up and compound questions, through a chat component or your own interface. The goals below describe the intended beta, not shipped features.
 
 ## Project goals
 
@@ -34,7 +34,7 @@ npm run dev
 
 The first build downloads the 23 MB embedding model once.
 
-The demo currently shows a placeholder component.
+The demo shows the chat component, inline or as a floating button, in light or dark theme.
 
 ## Knowledge base
 
@@ -58,6 +58,16 @@ const result = await engine.query('Where does Morgan work?');
 ```
 
 The result is an approved answer with its sources, a choice between similar entries, a fixed reply to greetings and requests for help, or `unknown` when nothing in the knowledge base answers the question. The engine remembers the conversation in memory, so "Is it released?" can follow a question about a project. [docs/retrieval.md](docs/retrieval.md) describes results, options and matching. [docs/semantic-search.md](docs/semantic-search.md) covers the optional semantic search, which finds paraphrases using a 23 MB model that browsers load from your own site.
+
+## Chat component
+
+```js
+import '@alecbytes/portfolio-assistant/ui/define';
+
+document.querySelector('portfolio-assistant').knowledge = knowledgeBase;
+```
+
+`<portfolio-assistant>` shows an inline chat or a floating button with a dialog, with themes, suggested questions and source links, and is usable by keyboard and screen reader. [docs/chat-interface.md](docs/chat-interface.md) lists its properties, events and CSS custom properties, and [docs/integration.md](docs/integration.md) shows plain HTML and React setups.
 
 ## Documentation
 

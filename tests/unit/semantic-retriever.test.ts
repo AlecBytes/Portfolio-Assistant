@@ -113,6 +113,19 @@ describe('loading', () => {
     expect(statuses).toEqual(['loading', 'loading', 'ready']);
   });
 
+  test('tells subscribers about status changes until they unsubscribe', async () => {
+    const retriever = create();
+    const seen: string[] = [];
+    const unsubscribe = retriever.subscribe((status) => seen.push(status.state));
+    void retriever.load();
+    worker().respond({ type: 'ready' });
+    await settle();
+    unsubscribe();
+    retriever.dispose();
+    expect(seen).toEqual(['loading', 'ready']);
+    expect(statuses).toEqual(['loading', 'ready', 'disposed']);
+  });
+
   test('ignores empty and overlong questions without loading', async () => {
     const retriever = create();
     await expect(retriever.retrieve('  ')).resolves.toEqual([]);
