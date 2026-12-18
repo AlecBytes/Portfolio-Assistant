@@ -1,5 +1,14 @@
-// Renders evaluation results as the Markdown report in docs/evaluation.md.
-import { percent, type Metrics, type Outcome, type Rate, type RetrievalMetrics } from './score.js';
+// Renders evaluation results as the Markdown report in docs/evaluation-results.md.
+import { requiredFor } from './gates.js';
+import {
+  percent,
+  ratio,
+  type Metrics,
+  type Outcome,
+  type Rate,
+  type RetrievalMetrics,
+} from './score.js';
+import type { SetKind } from './sets.js';
 
 export interface ModeResult {
   mode: 'lexical' | 'hybrid';
@@ -9,6 +18,7 @@ export interface ModeResult {
 
 export interface SetResult {
   name: string;
+  kind: SetKind;
   description: string;
   modes: ModeResult[];
   retrieval: { retriever: string; metrics: RetrievalMetrics }[];
@@ -19,6 +29,28 @@ export interface Environment {
   node: string;
   platform: string;
   model: string;
+}
+
+const GATE_LABELS = {
+  correctAnswers: 'Correct answers',
+  safeOnUnsupported: 'Not answered, unsupported or ambiguous',
+};
+
+function gateTable(set: SetResult): string {
+  const rows = set.modes.flatMap(({ mode, metrics }) => {
+    const required = requiredFor(set, mode);
+    if (!required) return [];
+    const kind = set.kind === 'held-out' ? 'beta target' : 'regression floor';
+    return (Object.keys(required) as (keyof typeof required)[]).map((key) => {
+      const met = ratio(metrics[key]) + 1e-9 >= required[key];
+      const share = `${(100 * required[key]).toFixed(1)}%`;
+      return `| ${mode} | ${GATE_LABELS[key]} | ${kind} ${share} | ${percent(metrics[key])} | ${met ? 'met' : '**not met**'} |`;
+    });
+  });
+  if (rows.length === 0) return '';
+  return ['| Mode | Gate | Required | Result | Status |', '|---|---|---|---|---|', ...rows].join(
+    '\n',
+  );
 }
 
 const cell = (rate: Rate) => `${percent(rate)} (${String(rate.count)}/${String(rate.total)})`;
@@ -99,6 +131,7 @@ export function renderReport(sets: readonly SetResult[], environment: Environmen
       '',
       metricsTable(set),
       '',
+      ...(gateTable(set) ? ['### Gates', gateTable(set), ''] : []),
       '### Ranking',
       'Whether a retriever ranks a right entry first, or among the first three, for single questions with one right entry. This is before the engine decides whether to answer.',
       '',
@@ -116,6 +149,12 @@ export function renderReport(sets: readonly SetResult[], environment: Environmen
     '',
     `Generated on ${environment.date} with Node ${environment.node} on ${environment.platform}, using ${environment.model}. The results are deterministic: the same code, data and model give the same numbers on any machine. [Evaluation](evaluation.md) explains the question sets, labels and scoring.`,
     '',
+    ...(sets.some(({ kind }) => kind === 'held-out')
+      ? []
+      : [
+          '**No independent held-out set exists yet**, so the beta gates have not been measured for the current engine. [Evaluation](evaluation.md#held-out-sets) describes how one is added.',
+          '',
+        ]),
     ...sections,
   ].join('\n');
 }

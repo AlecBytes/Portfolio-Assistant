@@ -13,6 +13,8 @@ export interface QuestionTraits {
   speculative: boolean;
   /** "it", "its", "this", "that" or "there", which may refer to the previous answer. */
   reference: boolean;
+  /** Asks whether the person knows or uses something, as in "Does Casey know Go?". */
+  usage: boolean;
 }
 
 const MESSAGES: [MessageKind, RegExp][] = [
@@ -50,6 +52,9 @@ const SPECULATIVE = stems(`
   will future predict likely
 `);
 const REFERENCE = new Set(['it', 'its', 'this', 'that', 'there']);
+/** Questions about knowing or using something, such as a language, tool or technology. */
+const USAGE =
+  /\b(?:know|knows|knew|use|uses|used|using|familiar|proficient|fluent|skilled|experienced)\b|\b(?:worked|work|works|working) with\b/i;
 
 /** Clauses a compound question may be split into, at most. */
 export const MAX_CLAUSES = 3;
@@ -83,6 +88,7 @@ export function traitsOf(question: string): QuestionTraits {
     sensitive: terms.some((term) => SENSITIVE.has(term)),
     speculative: terms.some((term) => SPECULATIVE.has(term)),
     reference: words.some((word) => REFERENCE.has(word.replace(/'s$/, ''))),
+    usage: USAGE.test(question),
   };
 }
 

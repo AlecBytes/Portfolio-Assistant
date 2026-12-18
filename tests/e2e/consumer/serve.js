@@ -33,7 +33,7 @@ run(cli, 'prepare-model', '--out', 'public/assistant/model', '--cache', cache);
 run(
   cli,
   'compile',
-  join(root, 'tests', 'evaluation', 'held-out-profile.json'),
+  join(root, 'tests', 'evaluation', 'casey-profile.json'),
   ...['--semantic', 'public/assistant/model', '--out', 'public/assistant'],
 );
 

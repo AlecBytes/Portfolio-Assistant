@@ -45,7 +45,7 @@ Every result has up to three `suggestions` to ask next. `answered`, `clarify` an
 | `semanticWaitMs` | 1500 | Longest wait for semantic results before answering without them |
 | `messages` | English | Replacement text for `greeting`, `thanks`, `goodbye` and `help` replies |
 
-The thresholds were chosen on the tuning questions below. [Evaluation](evaluation.md) measures them on held-out questions; the results are below the beta targets and await the owner's review.
+The thresholds were chosen on the tuning questions below. [Evaluation](evaluation.md) checks them on regression questions; the beta targets will be measured on an independently written held-out set.
 
 ## Lexical baseline
 **Normalization.** Case, accents, punctuation and common English word endings are ignored. C#, C++, .NET and names like Node.js stay whole. Common variants match, such as JS, TS, cpp, dotnet, golang, Postgres and k8s. The profile's display name and filler words such as "what" and "the" are ignored, unless the whole question is a title or alias.
@@ -76,10 +76,11 @@ Scores rank entries for one question. They are not probabilities and cannot be c
 ## Hybrid ranking
 Lexical evidence decides when there is any; semantic similarity fills the gaps. [ADR 0006](decisions/0006-lexical-first-hybrid-answers.md) explains why.
 
-1. **Exact questions.** A question that is an entry's title or alias is answered from that entry without semantic search.
-2. **Lexical answers.** If entries pass the coverage gate, the best one answers, or the engine asks when several tie. Semantic results do not override such an answer. They break a tie only when one tied entry is decisively more similar: at least `minSimilarity`, and ahead of the other tied entries by `similarityMargin`.
-3. **Semantic answers.** If no entry passes the gate, the most similar entry answers only if it is decisive in the same way, among all entries.
-4. **Otherwise** the result is `unknown`. A nearest neighbor alone is never an answer.
+1. **Exact questions.** A question that is an entry's title or alias is answered from that entry without semantic search. If it is the title or alias of several entries, they are offered.
+2. **Choices.** When the evidence points to several entries rather than one, the engine offers them (`clarify`, reason `ambiguous`) instead of picking one; see [below](#offering-a-choice).
+3. **Lexical answers.** If entries pass the coverage gate, the best one answers, or the engine asks when several tie. Semantic results never replace such an answer with another. They break a tie only when one tied entry is decisively more similar: at least `minSimilarity`, and ahead of the other tied entries by `similarityMargin`.
+4. **Semantic answers.** If no entry passes the gate, the most similar entry answers only if it is decisive in the same way, among all entries.
+5. **Otherwise** the result is `unknown`. A nearest neighbor alone is never an answer.
 
 Semantic similarity never changes the outcome when the question has a feature embeddings handle poorly:
 
@@ -97,6 +98,19 @@ Questions with these features are still answered when the lexical gate passes, b
 **Ordering.** In hybrid mode, `candidates` are ordered by reciprocal rank fusion: each entry scores the sum of 1 / (60 + rank) over the lexical and semantic rankings, with the answer first. Raw scores of the two retrievers are never added.
 
 **Calibration.** Measured with the real model on the sample, cosine similarities of true paraphrases (0.41–0.91) and of unsupported questions (0.59–0.97) overlap, so no similarity threshold alone separates them. The lead over the next entry separates them better: 0.11–0.29 for the paraphrases semantic search answers, and usually under 0.1 for unsupported questions ("Does Morgan know Python?" 0.07, "Where does Morgan live?" 0.08). The exceptions, such as "Does Morgan know C++?" (0.15) and "Did Morgan study physics?" (0.26), are caught by the features above. [hybrid-tuning.json](../tests/evaluation/hybrid-tuning.json) holds 47 labeled questions, including follow-ups and compound questions; `npm run test:model` runs them and the lexical baseline with the real model. In hybrid mode, every lexical baseline question gets the same result as in lexical mode, and the three `needs-semantic` paraphrases are answered.
+
+## Offering a choice
+[ADR 0009](decisions/0009-offer-a-choice.md) explains these rules.
+
+| Situation | Example | Result |
+|---|---|---|
+| "It" with nothing earlier to refer to, and several entries match | "Has it been released?" as the first question | The matching entries |
+| The question names a category with several entries, and nothing more specific | "Tell me about Casey's education" | The category's entries |
+| Only generic words match ("work", "project", "languages"), in several entries | "Where has Casey worked?" | Semantic search may answer if decisive and it agrees with the best keyword match; if it prefers another match, both; otherwise as below, or the matches |
+| Semantic search alone is not decisive, and its two closest entries share a category | "Who is Casey's employer right now?" | That category's entries |
+| A close keyword runner-up (at least 85% of the best score) is decisively more similar | | Both entries |
+
+**Skills questions.** For a question about knowing or using something ("Does Casey know Go?", "Has Casey used Postgres?"), when the keyword tie includes exactly one entry in a `skills` (or `skill`) category, that entry answers, without semantic tie-breaking: embeddings misread short technology names such as Go. Other category names fall back to the general rules.
 
 ## Compound questions
 When the whole question is not fully answered by one entry, the engine splits it into explicit clauses: sentences, or parts joined by "and", "also", "plus", "as well as" or "&". Two or three clauses are allowed; with more it does not split. Each clause is answered on its own. If at least one is answered, the result is `answered` with the blocks of every answered clause and `parts` listing each clause with its `status` and entry IDs, so the interface can say which parts have no approved answer. Otherwise the result for the whole question stands. "Does Morgan know C# and .NET?" is not split, because one entry contains both.

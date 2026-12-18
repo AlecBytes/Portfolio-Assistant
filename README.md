@@ -70,7 +70,7 @@ document.querySelector('portfolio-assistant').knowledge = knowledgeBase;
 `<portfolio-assistant>` shows an inline chat or a floating button with a dialog, with themes, suggested questions and source links, and is usable by keyboard and screen reader. [docs/chat-interface.md](docs/chat-interface.md) lists its properties, events and CSS custom properties, and [docs/integration.md](docs/integration.md) shows plain HTML and React setups.
 
 ## Quality
-On 114 held-out questions about a fictional profile the engine was not tuned on, the assistant answered 75% of answerable questions correctly with semantic search (69% with keyword matching only). It answered none of the 40 questions with no approved answer, and showed only approved text and links. Both accuracy figures are below the beta targets; [docs/evaluation.md](docs/evaluation.md) explains the failures and the options.
+The beta accuracy targets have not been measured yet: they need an independently written held-out question set. On 114 regression questions about a fictional profile, the assistant answers 78% of answerable questions correctly with semantic search (72% with keyword matching only), and declines or offers a choice for 98% of unsupported or ambiguous questions. It answers none of the 40 questions with no approved answer, and shows only approved text and links. [docs/evaluation.md](docs/evaluation.md) explains the question sets and results.
 
 Browser tests run in Chromium, Firefox and WebKit. They check that nothing goes to another server and that no question is stored. [docs/performance.md](docs/performance.md) lists supported browsers, asset sizes and measured response times.
 

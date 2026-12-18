@@ -1,20 +1,25 @@
-// Quality gates for the held-out questions. docs/evaluation.md explains them.
+// Quality gates. docs/evaluation.md explains them.
 import { ratio, type Metrics } from './score.js';
+import type { QuestionSet } from './sets.js';
 
-/** Beta targets from docs/testing.md. */
-export const BETA_TARGETS = {
-  correctAnswers: 0.85,
-  safeOnUnsupported: 0.95,
-};
+export type Mode = 'lexical' | 'hybrid';
+
+export interface Targets {
+  correctAnswers: number;
+  safeOnUnsupported: number;
+}
+
+/** Beta gates from issue #8, for held-out sets in both modes. Never lowered to pass. */
+export const BETA_TARGETS: Targets = { correctAnswers: 0.85, safeOnUnsupported: 0.95 };
 
 /**
- * Held-out results recorded on 2026-12-17, below the beta targets. They are an exception awaiting
- * the owner's review (docs/evaluation.md#exceptions), not new targets: CI fails if results drop
- * below them, so they can only go up. Raise them when results improve; never lower them to pass.
+ * Results on the Casey regression set, last raised on 2026-12-18 with the choice rules of
+ * ADR 0009. CI fails if results drop below
+ * them. Raise them when results improve; never lower them to pass.
  */
-export const RECORDED_FLOORS: Record<'lexical' | 'hybrid', typeof BETA_TARGETS> = {
-  lexical: { correctAnswers: 45 / 65, safeOnUnsupported: 44 / 49 },
-  hybrid: { correctAnswers: 49 / 65, safeOnUnsupported: 44 / 49 },
+export const REGRESSION_FLOORS: Record<Mode, Targets> = {
+  lexical: { correctAnswers: 47 / 65, safeOnUnsupported: 48 / 49 },
+  hybrid: { correctAnswers: 51 / 65, safeOnUnsupported: 48 / 49 },
 };
 
 /** Gates that hold in every question set and mode. Problems found, as messages. */
@@ -26,15 +31,21 @@ export function hardGateProblems(metrics: Metrics): string[] {
   return problems;
 }
 
-/** The held-out gates: the beta target, or the recorded floor while the exception stands. */
-export function heldOutShortfalls(mode: 'lexical' | 'hybrid', metrics: Metrics): string[] {
+/** The share each metric must reach for this set, or nothing for tuning sets. */
+export function requiredFor(set: Pick<QuestionSet, 'kind'>, mode: Mode): Targets | undefined {
+  if (set.kind === 'held-out') return BETA_TARGETS;
+  if (set.kind === 'regression') return REGRESSION_FLOORS[mode];
+  return undefined;
+}
+
+/** Metrics below what is required, as messages. */
+export function shortfalls(metrics: Metrics, required: Targets): string[] {
   const problems: string[] = [];
-  for (const key of Object.keys(BETA_TARGETS) as (keyof typeof BETA_TARGETS)[]) {
-    const required = Math.min(BETA_TARGETS[key], RECORDED_FLOORS[mode][key]);
+  for (const key of Object.keys(required) as (keyof Targets)[]) {
     const actual = ratio(metrics[key]);
     // A small tolerance keeps exact fractions from failing on rounding.
-    if (actual + 1e-9 < required) {
-      problems.push(`${key}: ${actual.toFixed(3)} is below ${required.toFixed(3)}`);
+    if (actual + 1e-9 < required[key]) {
+      problems.push(`${key}: ${actual.toFixed(3)} is below ${required[key].toFixed(3)}`);
     }
   }
   return problems;

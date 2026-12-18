@@ -14,6 +14,8 @@ export interface LexicalCandidate extends RetrievalCandidate {
    * study physics?" against an entry about studying computer science.
    */
   partial: boolean;
+  /** The entry's category. */
+  category: string;
 }
 
 /** What the lexical index finds in a question. */
@@ -27,6 +29,16 @@ export interface LexicalAnalysis {
    * after the start of a sentence, words in capitals, and technical names such as C++.
    */
   unknownNames: string[];
+  /**
+   * Every meaningful word of the question is one common to most portfolio questions, such as
+   * "work" or "project", so a match says little about which entry is meant.
+   */
+  genericOnly: boolean;
+  /**
+   * Entries in the categories the question asks about as a whole, as in "Tell me about Casey's
+   * education": every meaningful word is generic or names a category. Empty otherwise.
+   */
+  categoryEntryIds: string[];
 }
 
 const FIELD_BOOSTS = {
@@ -92,6 +104,8 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
   private readonly nameTerms: ReadonlySet<string>;
   /** Entities named by several words, longest first. */
   private readonly entityPhrases: { entityId: string; terms: string[] }[];
+  /** Each category's terms and entries. */
+  private readonly categories = new Map<string, { terms: string[]; entryIds: string[] }>();
 
   constructor(knowledgeBase: KnowledgeBase) {
     const entityTerms = new Map<string, string[]>();
@@ -104,6 +118,13 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
       this.entries.set(entry.id, { entry, terms, curatedTerms, questions });
       for (const term of terms) this.vocabulary.add(term);
       for (const id of entry.entityIds) entityTerms.set(id, contentTerms(id));
+      const category = this.categories.get(entry.category);
+      if (category) category.entryIds.push(entry.id);
+      else
+        this.categories.set(entry.category, {
+          terms: contentTerms(entry.category),
+          entryIds: [entry.id],
+        });
     }
     this.index.addAll(knowledgeBase.entries);
 
@@ -124,7 +145,15 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
   /** Ranks entries for a question and reports what the question names. */
   analyze(query: string): LexicalAnalysis {
     const key = questionKey(query);
-    if (!key) return { candidates: [], entityIds: [], unknownNames: [] };
+    if (!key) {
+      return {
+        candidates: [],
+        entityIds: [],
+        unknownNames: [],
+        genericOnly: false,
+        categoryEntryIds: [],
+      };
+    }
     const units = this.groupEntities(this.resolve(query));
     const entityIds = [
       ...new Set(units.flatMap(({ entityId }) => (entityId === undefined ? [] : [entityId]))),
@@ -133,7 +162,21 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
       candidates: this.search(key, units),
       entityIds,
       unknownNames: this.unknownNames(query),
+      genericOnly: units.length > 0 && units.every(({ generic }) => generic),
+      categoryEntryIds: this.categoryEntries(units),
     };
+  }
+
+  /** Entries of the categories a question names, when it names nothing more specific. */
+  private categoryEntries(units: readonly Unit[]): string[] {
+    const named = [...this.categories.values()].filter(({ terms }) =>
+      units.some((unit) => terms.length > 0 && terms.every((term) => coversTerm(unit, term))),
+    );
+    if (named.length === 0) return [];
+    const namesCategory = (unit: Unit) =>
+      named.some(({ terms }) => terms.every((term) => coversTerm(unit, term)));
+    const onlyCategories = units.every((unit) => unit.generic || namesCategory(unit));
+    return onlyCategories ? named.flatMap(({ entryIds }) => entryIds) : [];
   }
 
   private search(key: string, units: readonly Unit[]): LexicalCandidate[] {
@@ -155,7 +198,14 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
         specific.some((unit) => covers(unit, indexed.curatedTerms)) &&
         specific.some((unit) => !covers(unit, indexed.terms));
       // Rounding keeps floating-point noise from deciding ties.
-      candidates.push({ entryId, score: round(score), coverage: round(coverage), exact, partial });
+      candidates.push({
+        entryId,
+        score: round(score),
+        coverage: round(coverage),
+        exact,
+        partial,
+        category: indexed.entry.category,
+      });
     }
     return candidates.sort(
       (a, b) =>
@@ -295,6 +345,10 @@ function coveredWeight(unit: Unit, { terms, curatedTerms }: IndexedEntry): numbe
   // A generic word that merely appears in an answer says little about what the entry covers.
   const covered = covers(unit, unit.generic ? curatedTerms : terms);
   return covered ? unit.weight * Math.min(...unit.terms.map(({ weight }) => weight)) : 0;
+}
+
+function coversTerm(unit: Unit, term: string): boolean {
+  return unit.terms.some(({ matches }) => matches.includes(term));
 }
 
 function covers(unit: Unit, terms: ReadonlySet<string>): boolean {

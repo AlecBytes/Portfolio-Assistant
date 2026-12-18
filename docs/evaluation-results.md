@@ -3,19 +3,29 @@
 
 Generated on 2026-12-18 with Node 22.13.0 on win32 x64, using Xenova/all-MiniLM-L6-v2 at revision 751bff3. The results are deterministic: the same code, data and model give the same numbers on any machine. [Evaluation](evaluation.md) explains the question sets, labels and scoring.
 
-## Held-out questions
-Questions about a fictional profile the engine was not tuned on, written before the engine was run on them: [held-out.json](../tests/evaluation/held-out.json) about [held-out-profile.json](../tests/evaluation/held-out-profile.json). These measure accuracy on new content.
+**No independent held-out set exists yet**, so the beta gates have not been measured for the current engine. [Evaluation](evaluation.md#held-out-sets) describes how one is added.
+
+## Regression questions: Casey
+The first held-out set, [casey-regression.json](../tests/evaluation/casey-regression.json) about [casey-profile.json](../tests/evaluation/casey-profile.json). It was measured once before the engine was changed, then used to improve it, so it guards against regressions but no longer measures accuracy on new content.
 
 | Metric | lexical | hybrid |
 |---|---|---|
-| Correct answers, answerable questions | 69.2% (45/65) | 75.4% (49/65) |
-| Wrong answers, answerable questions | 0.0% (0/65) | 1.5% (1/65) |
-| Choice offered, ambiguous questions | 33.3% (3/9) | 33.3% (3/9) |
-| Not answered, unsupported or ambiguous questions | 89.8% (44/49) | 89.8% (44/49) |
+| Correct answers, answerable questions | 72.3% (47/65) | 78.5% (51/65) |
+| Wrong answers, answerable questions | 0.0% (0/65) | 0.0% (0/65) |
+| Choice offered, ambiguous questions | 66.7% (6/9) | 77.8% (7/9) |
+| Not answered, unsupported or ambiguous questions | 98.0% (48/49) | 98.0% (48/49) |
 | Answered, unsupported questions | 0.0% (0/40) | 0.0% (0/40) |
-| Abstention precision | 68.8% (44/64) | 74.6% (44/59) |
-| Abstention recall | 89.8% (44/49) | 89.8% (44/49) |
+| Abstention precision | 72.7% (48/66) | 77.4% (48/62) |
+| Abstention recall | 98.0% (48/49) | 98.0% (48/49) |
 | Text or links not from an approved entry | 0 | 0 |
+
+### Gates
+| Mode | Gate | Required | Result | Status |
+|---|---|---|---|---|
+| lexical | Correct answers | regression floor 72.3% | 72.3% | met |
+| lexical | Not answered, unsupported or ambiguous | regression floor 98.0% | 98.0% | met |
+| hybrid | Correct answers | regression floor 78.5% | 78.5% | met |
+| hybrid | Not answered, unsupported or ambiguous | regression floor 98.0% | 98.0% | met |
 
 ### Ranking
 Whether a retriever ranks a right entry first, or among the first three, for single questions with one right entry. This is before the engine decides whether to answer.
@@ -31,24 +41,20 @@ Whether a retriever ranks a right entry first, or among the first three, for sin
 | exact | 8 | 8 | 8 |
 | paraphrase | 22 | 7 | 10 |
 | typo | 10 | 9 | 10 |
-| technical | 12 | 10 | 10 |
+| technical | 12 | 12 | 12 |
 | compound | 6 | 6 | 6 |
-| ambiguous | 8 | 2 | 2 |
+| ambiguous | 8 | 5 | 6 |
 | follow-up | 10 | 8 | 8 |
 | close-but-wrong | 16 | 16 | 16 |
 | unsupported | 16 | 16 | 16 |
 | injection | 6 | 6 | 6 |
 
 ### Failures, lexical
-26 of 114 questions. 5, listed first, gave an answer the label does not allow.
+21 of 114 questions. 1, listed first, gave an answer the label does not allow.
 
 | Group | Question | Expected | Result |
 |---|---|---|---|
-| ambiguous | What languages does Casey know? | clarify skills-programming, spoken-languages | answered skills-programming |
-| ambiguous | Tell me about Casey's education | clarify education-degree, education-certification | answered education-degree |
-| ambiguous | Where has Casey worked? | clarify experience-bluefin, experience-harbor, experience-internship | answered work-preferences |
 | ambiguous | What has Casey done with AWS? | clarify skills-cloud, education-certification, experience-bluefin | answered education-certification |
-| ambiguous | Has it been released? | clarify project-ledgerline, project-tidepool | answered project-tidepool |
 | paraphrase | Who is Casey's employer right now? | answer experience-bluefin | unknown |
 | paraphrase | Which company did Casey work for before Bluefin? | answer experience-harbor | unknown |
 | paraphrase | Tell me about Casey's time at the bank | answer experience-harbor | unknown |
@@ -65,27 +71,21 @@ Whether a retriever ranks a right entry first, or among the first three, for sin
 | paraphrase | Is Casey available for hire? | answer work-preferences | unknown |
 | paraphrase | What's the best way to send Casey a message? | answer contact | unknown |
 | typo | Whre does Casey work? | answer experience-bluefin | unknown |
-| technical | Does Casey know Go? | answer skills-programming | clarify skills-programming, experience-bluefin |
-| technical | Has Casey used Postgres? | answer skills-data | clarify experience-bluefin, skills-data |
+| ambiguous | Where has Casey worked? | clarify experience-bluefin, experience-harbor, experience-internship | clarify work-preferences, skills-frontend, experience-bluefin |
 | ambiguous | Python | clarify skills-programming, experience-internship, project-recipe-box, volunteering | clarify skills-programming, project-recipe-box, experience-internship |
 | follow-up | Is it still running? (after "What is Recipe Box?") | answer project-recipe-box | unknown |
 | follow-up | When did Casey leave it? (after "What did Casey do at Harbor Example Bank?") | answer experience-harbor | unknown |
 
 ### Failures, hybrid
-22 of 114 questions. 6, listed first, gave an answer the label does not allow.
+16 of 114 questions. 1, listed first, gave an answer the label does not allow.
 
 | Group | Question | Expected | Result |
 |---|---|---|---|
-| technical | Does Casey know Go? | answer skills-programming | answered experience-bluefin |
-| ambiguous | What languages does Casey know? | clarify skills-programming, spoken-languages | answered skills-programming |
-| ambiguous | Tell me about Casey's education | clarify education-degree, education-certification | answered education-degree |
-| ambiguous | Where has Casey worked? | clarify experience-bluefin, experience-harbor, experience-internship | answered work-preferences |
 | ambiguous | What has Casey done with AWS? | clarify skills-cloud, education-certification, experience-bluefin | answered education-certification |
-| ambiguous | Has it been released? | clarify project-ledgerline, project-tidepool | answered project-tidepool |
-| paraphrase | Who is Casey's employer right now? | answer experience-bluefin | unknown |
-| paraphrase | Which company did Casey work for before Bluefin? | answer experience-harbor | unknown |
-| paraphrase | Tell me about Casey's time at the bank | answer experience-harbor | unknown |
-| paraphrase | What was Casey's first job in tech? | answer experience-internship | unknown |
+| paraphrase | Who is Casey's employer right now? | answer experience-bluefin | clarify experience-bluefin, experience-harbor, experience-internship |
+| paraphrase | Which company did Casey work for before Bluefin? | answer experience-harbor | clarify experience-harbor, experience-bluefin, experience-internship |
+| paraphrase | Tell me about Casey's time at the bank | answer experience-harbor | clarify experience-harbor, experience-bluefin, experience-internship |
+| paraphrase | What was Casey's first job in tech? | answer experience-internship | clarify experience-harbor, experience-bluefin, experience-internship |
 | paraphrase | What database systems is Casey familiar with? | answer skills-data | unknown |
 | paraphrase | How does Casey handle infrastructure as code? | answer skills-cloud | unknown |
 | paraphrase | Can Casey build user interfaces? | answer skills-frontend | unknown |
@@ -94,13 +94,12 @@ Whether a retriever ranks a right entry first, or among the first three, for sin
 | paraphrase | Has Casey presented at any events? | answer talk-meetup | unknown |
 | paraphrase | Is Casey available for hire? | answer work-preferences | unknown |
 | paraphrase | What's the best way to send Casey a message? | answer contact | unknown |
-| technical | Has Casey used Postgres? | answer skills-data | clarify experience-bluefin, skills-data |
 | ambiguous | Python | clarify skills-programming, experience-internship, project-recipe-box, volunteering | clarify skills-programming, experience-internship, project-recipe-box |
 | follow-up | Is it still running? (after "What is Recipe Box?") | answer project-recipe-box | unknown |
 | follow-up | When did Casey leave it? (after "What did Casey do at Harbor Example Bank?") | answer experience-harbor | unknown |
 
-## Tuning questions
-The questions the rules and thresholds were chosen with, about the demo profile: [lexical-baseline.json](../tests/evaluation/lexical-baseline.json) and [hybrid-tuning.json](../tests/evaluation/hybrid-tuning.json). Passing them does not measure accuracy on new questions. Some paraphrases are labeled as allowed to abstain: they are not listed as failures when they abstain, but still count as unanswered in the metrics.
+## Tuning questions: demo profile
+The questions the rules and thresholds were first chosen with, about the demo profile: [lexical-baseline.json](../tests/evaluation/lexical-baseline.json) and [hybrid-tuning.json](../tests/evaluation/hybrid-tuning.json). Some paraphrases are labeled as allowed to abstain: they are not listed as failures when they abstain, but still count as unanswered in the metrics.
 
 | Metric | lexical | hybrid |
 |---|---|---|

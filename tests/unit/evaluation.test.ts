@@ -1,40 +1,23 @@
-// The held-out and tuning questions with keyword matching only, so the gates are checked without
-// the model. tests/model/evaluation.test.ts checks both modes and writes the report.
+// Every question set with keyword matching only, so the gates are checked without the model.
+// tests/model/evaluation.test.ts checks both modes and writes the report.
 import { describe, expect, test } from 'vitest';
 import { createAssistantEngine, validateKnowledgeBase } from '../../src/core/index.js';
-import { hardGateProblems, heldOutShortfalls } from '../evaluation/gates.js';
-import {
-  judge,
-  readCases,
-  readKnowledge,
-  run,
-  summarize,
-  type EvaluationCase,
-} from '../evaluation/score.js';
+import { hardGateProblems, requiredFor, shortfalls } from '../evaluation/gates.js';
+import { judge, run, summarize, type EvaluationCase } from '../evaluation/score.js';
+import { questionSets } from '../evaluation/sets.js';
 
-async function evaluate(path: string, cases: EvaluationCase[]) {
-  const data = readKnowledge(path);
-  const validation = validateKnowledgeBase(data);
-  if (!validation.ok) throw new Error(`${path} is invalid`);
-  const engine = createAssistantEngine(data);
-  const outcomes = [];
-  for (const item of cases) outcomes.push(await run(engine, item, validation.knowledgeBase));
-  return summarize(outcomes);
-}
-
-describe('held-out questions, keyword matching', () => {
-  test('pass the gates', async () => {
-    const metrics = await evaluate('held-out-profile.json', readCases('held-out.json'));
-    expect(metrics.cases).toBeGreaterThanOrEqual(100);
+describe.each(questionSets())('$name, keyword matching', (set) => {
+  test('passes the gates', async () => {
+    const validation = validateKnowledgeBase(set.knowledge);
+    if (!validation.ok) throw new Error(`${set.id} is invalid`);
+    const engine = createAssistantEngine(set.knowledge);
+    const outcomes = [];
+    for (const item of set.cases) outcomes.push(await run(engine, item, validation.knowledgeBase));
+    const metrics = summarize(outcomes);
     expect(hardGateProblems(metrics)).toEqual([]);
-    expect(heldOutShortfalls('lexical', metrics)).toEqual([]);
+    const required = requiredFor(set, 'lexical');
+    if (required) expect(shortfalls(metrics, required)).toEqual([]);
   });
-});
-
-test('tuning questions show only approved text and answer no unsupported question', async () => {
-  const cases = [...readCases('lexical-baseline.json'), ...readCases('hybrid-tuning.json')];
-  const metrics = await evaluate('../../examples/demo/knowledge-base.json', cases);
-  expect(hardGateProblems(metrics)).toEqual([]);
 });
 
 describe('scoring', () => {
