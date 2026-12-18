@@ -66,7 +66,9 @@
     "verify:package": "node scripts/verify-package.js",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run test:model && npm run verify:package",
     "prepare:demo": "node scripts/prepare-demo.js",
-    "test:model": "vitest run --config vitest.model.config.ts"
+    "test:model": "vitest run --config vitest.model.config.ts",
+    "evaluate": "node scripts/evaluate.js",
+    "measure:assets": "node scripts/measure-assets.js"
   },
   "dependencies": {
     "@huggingface/tokenizers": "0.2.0",

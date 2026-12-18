@@ -45,7 +45,7 @@ Every result has up to three `suggestions` to ask next. `answered`, `clarify` an
 | `semanticWaitMs` | 1500 | Longest wait for semantic results before answering without them |
 | `messages` | English | Replacement text for `greeting`, `thanks`, `goodbye` and `help` replies |
 
-The thresholds were chosen on the tuning questions below and are provisional until the held-out evaluation in issue #8.
+The thresholds were chosen on the tuning questions below. [Evaluation](evaluation.md) measures them on held-out questions; the results are below the beta targets and await the owner's review.
 
 ## Lexical baseline
 **Normalization.** Case, accents, punctuation and common English word endings are ignored. C#, C++, .NET and names like Node.js stay whole. Common variants match, such as JS, TS, cpp, dotnet, golang, Postgres and k8s. The profile's display name and filler words such as "what" and "the" are ignored, unless the whole question is a title or alias.
@@ -66,7 +66,7 @@ The thresholds were chosen on the tuning questions below and are provisional unt
 
 Scores rank entries for one question. They are not probabilities and cannot be compared between questions, knowledge bases or retrievers. [ADR 0004](decisions/0004-coverage-gated-lexical-answers.md) explains why coverage, not the score, decides whether to answer.
 
-**Baseline.** [lexical-baseline.json](../tests/evaluation/lexical-baseline.json) holds 73 labeled questions about the fictional sample, run on every `npm test`. The rules were tuned on these questions, so passing them does not measure accuracy on new ones; held-out evaluation is issue #8. The `needs-semantic` group lists paraphrases the lexical engine does not answer yet.
+**Baseline.** [lexical-baseline.json](../tests/evaluation/lexical-baseline.json) holds 73 labeled questions about the fictional sample, run on every `npm test`. The rules were tuned on these questions, so passing them does not measure accuracy on new ones; [evaluation](evaluation.md) covers held-out questions. The `needs-semantic` group lists paraphrases the lexical engine does not answer yet.
 
 **Limits.** Matching is by words and does not understand meaning. An entry containing all the words can be returned even if it does not settle the question; its approved text is always shown unchanged. Only English is supported.
 

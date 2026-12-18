@@ -53,26 +53,11 @@ Any problem makes semantic search `unavailable` with one reason: `unsupported`, 
 
 ## Hosting requirements
 - Serve `.wasm` files as `application/wasm`.
-- With a Content Security Policy, the page needs `worker-src 'self'`, `connect-src 'self'` and `script-src 'self' 'wasm-unsafe-eval'`, as WebAssembly requires. This follows from the browser standards and has not been tested yet.
+- With a Content Security Policy, the page needs `worker-src 'self'`, `connect-src 'self'` and `script-src 'self' 'wasm-unsafe-eval'`, as WebAssembly requires. A browser test runs semantic search under such a policy in Chromium, Firefox and WebKit; see [browser support](performance.md#supported-browsers).
 - Cross-origin isolation is not needed, because the runtime uses one thread.
 
 ## Measurements
-Measured on 2026-12-17 on the developer's Windows 11 PC, using Chromium 160 headless through Playwright against `vite preview` on the same machine. There was no network delay.
-
-| File | Size | gzip | Brotli |
-|---|---|---|---|
-| Model weights | 22.97 MB | 16.20 MB | 15.44 MB |
-| WebAssembly runtime | 14.85 MB | 3.80 MB | 2.45 MB |
-| Tokenizer files | 0.71 MB | 0.21 MB | 0.15 MB |
-| Worker | 0.15 MB | 0.04 MB | 0.04 MB |
-| **Total** | **38.7 MB** | **20.3 MB** | **18.1 MB** |
-
-The vectors for the six-entry sample add 37 kB; each vector takes 1.5 kB.
-
-- The first semantic answer took about 2.0 s, mostly starting the runtime and loading the model. Over a real connection, add the transfer: about 3 s at 50 Mbit/s with Brotli.
-- Later questions took 75–90 ms through the demo page, including the browser test's clicks. Embedding one question takes about 7 ms in Node.
-
-These are single-machine results, not guarantees. Issue #8 covers measurements on documented reference hardware and other browsers.
+[Browser support and performance](performance.md) has asset sizes, load and answer times in Chromium, Firefox and WebKit, and the machine they were measured on. Embedding one question takes about 7 ms in Node.
 
 ## References
 [ADR 0005](decisions/0005-onnx-runtime-without-transformers-js.md), [privacy](privacy-security.md), [quality gates](testing.md).

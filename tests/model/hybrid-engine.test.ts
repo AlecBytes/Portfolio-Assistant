@@ -2,23 +2,14 @@
 // `npm run build:lib` (for the worker) and downloads the pinned model once. Run with
 // `npm run test:model`.
 import { readFileSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import * as ort from 'onnxruntime-web';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { compileKnowledgeBase } from '../../src/build/compile.js';
-import { prepareModel, semanticArtifact } from '../../src/build/semantic.js';
 import {
   createAssistantEngine,
   type AssistantEngine,
   type QueryResult,
-  type SemanticSource,
 } from '../../src/core/index.js';
-import { createEmbedder, type Embedder } from '../../src/semantic/embedder.js';
-import { MODEL_FILES } from '../../src/semantic/model.js';
-import { decodeVectors, rankEntries, type VectorIndex } from '../../src/semantic/vectors.js';
 import { readSample } from '../unit/knowledge-fixture.js';
+import { loadLocalModel, type LocalModel } from './local-model.js';
 
 interface Case {
   group: string;
@@ -35,48 +26,18 @@ function read(name: string): { cases: Case[] } {
 const tuning = read('hybrid-tuning.json');
 const baseline = read('lexical-baseline.json');
 
-let folder: string;
-let embedder: Embedder | undefined;
+let model: LocalModel | undefined;
 let hybrid: AssistantEngine;
 const lexical = createAssistantEngine(readSample());
 
 beforeAll(async () => {
-  folder = await mkdtemp(join(tmpdir(), 'portfolio-assistant-hybrid-'));
-  const modelDir = join(folder, 'model');
-  await prepareModel({
-    outDir: modelDir,
-    cacheDir: join('node_modules', '.cache', 'portfolio-assistant'),
-    workerFile: join('dist', 'worker', 'semantic-worker.js'),
-  });
-  const file = async (name: string) => new Uint8Array(await readFile(join(modelDir, name)));
-  const json = async (name: string) =>
-    JSON.parse(new TextDecoder().decode(await file(name))) as object;
-  const loaded = await createEmbedder(ort, {
-    model: await file(MODEL_FILES.model.name),
-    runtime: await file(MODEL_FILES.runtime.name),
-    tokenizer: await json(MODEL_FILES.tokenizer.name),
-    tokenizerConfig: await json(MODEL_FILES.tokenizerConfig.name),
-  });
-  embedder = loaded;
-
-  const { files } = await compileKnowledgeBase(readSample(), [semanticArtifact(modelDir)]);
-  const output = (path: string) => files.find((candidate) => candidate.path === path)?.data;
-  const index = JSON.parse(new TextDecoder().decode(output('semantic/index.json'))) as VectorIndex;
-  const vectors = decodeVectors(
-    index,
-    output('semantic/vectors.bin')?.slice().buffer ?? new ArrayBuffer(0),
-  );
-  // The same ranking the browser worker runs, in this process.
-  const semantic: SemanticSource = {
-    status: { state: 'ready' },
-    retrieve: async (text) => rankEntries(index, vectors, await loaded.embed(text), 10),
-  };
+  model = await loadLocalModel();
+  const semantic = await model.semanticFor(readSample());
   hybrid = createAssistantEngine(readSample(), { semantic, semanticWaitMs: 60_000 });
 }, 300_000);
 
 afterAll(async () => {
-  await embedder?.release();
-  await rm(folder, { recursive: true, force: true });
+  await model?.release();
 });
 
 async function ask(engine: AssistantEngine, { before = [], question }: Case) {
