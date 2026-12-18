@@ -10,7 +10,7 @@ src/semantic/   # semantic search client, model pinning, embedding
 src/worker/     # semantic search Web Worker
 src/build/      # Node-only compiler and asset preparation
 examples/demo/  # static consumer with fictional profile
-tests/          # unit, evaluation and e2e
+tests/          # unit, model, evaluation and e2e (tests/e2e/site: component test pages)
 docs/           # durable requirements and architecture decisions
 .github/workflows/
 ```

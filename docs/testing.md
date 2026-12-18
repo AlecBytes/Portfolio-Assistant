@@ -5,7 +5,7 @@
 ## Test layers
 - Unit (Vitest): schema/limits, normalization/technical tokens, candidate ordering, tie-breaks, fusion, confidence/ambiguity, follow-ups/reset, grounded block assembly and safe links.
 - Build tests: deterministic records, changed content hash, vector metadata/shape consistency, missing or mismatched index, package entry points and asset paths.
-- Browser (Playwright): Chromium/Firefox/WebKit smoke tests; desktop/mobile, keyboard, accessible names/status, light/dark, repeated submits, slow/missing assets, worker failure/cancellation, reset/dispose and non-root static deployment. Real model smoke uses pinned assets; mock unit tests cannot establish inference compatibility.
+- Browser (Playwright): Chromium/Firefox/WebKit smoke tests (Chromium only so far; [chat interface](chat-interface.md#tests) lists what is covered); desktop/mobile, keyboard, accessible names/status, light/dark, repeated submits, slow/missing assets, worker failure/cancellation, reset/dispose and non-root static deployment. Real model smoke uses pinned assets; mock unit tests cannot establish inference compatibility.
 - Privacy: production build, deny/record third-party attempts (not only successful traffic); inspect network for sentinel query text and storage for conversation persistence; test XSS and unsafe URLs.
 - Consumer: install packed package in clean minimal app and verify build, UI, same-origin assets and fallback; test Next.js client integration separately.
 

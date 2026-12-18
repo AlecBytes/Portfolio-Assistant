@@ -44,7 +44,7 @@ const matches = await semantic.retrieve('Who employs Morgan these days?');
 - **Loading.** Nothing loads until `load()` or the first `retrieve()`. The worker downloads the files and checks each one's size, and its SHA-256 in secure contexts (HTTPS and localhost). It also checks that the vectors match the model and, if given, `contentHash`. ONNX Runtime receives its WebAssembly binary from the worker and makes no requests.
 - **Same origin only.** URLs must be on the page's own origin and redirects are refused, so no question or file request goes to a third party. Questions never leave the worker; only the fixed file names are requested.
 - **Queries.** One runs at a time. A newer question replaces one still waiting, which rejects with `superseded`. Results for an abandoned query are ignored.
-- **Statuses.** `idle`, `loading` (with bytes loaded), `ready`, `unavailable` (with a reason) and `disposed`. `dispose()` stops the worker.
+- **Statuses.** `idle`, `loading` (with bytes loaded), `ready`, `unavailable` (with a reason) and `disposed`. Read `status`, pass `onStatus`, or call `subscribe(listener)`, which returns a function that unsubscribes; the [chat component](chat-interface.md) uses `subscribe`. `dispose()` stops the worker.
 - **Limits.** Loading may take 120 s and a query 10 s, both configurable. Questions that are empty or over 500 characters return no matches.
 - **Caching.** Files are fetched normally, so the browser's HTTP cache applies. Serve the model folder with long cache lifetimes, and change its path when the model or package version changes.
 

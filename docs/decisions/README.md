@@ -8,5 +8,6 @@ ADRs capture why consequential decisions were made. Feature specs describe what 
 - [0004 – Gate lexical answers on question coverage](0004-coverage-gated-lexical-answers.md)
 - [0005 – Run the embedding model with ONNX Runtime Web directly](0005-onnx-runtime-without-transformers-js.md)
 - [0006 – Lexical evidence decides; semantic similarity fills gaps](0006-lexical-first-hybrid-answers.md)
+- [0007 – Chat component: modal floating dialog, component-owned engine, semantic search on first interaction](0007-chat-component.md)
 
 These initial records reflect the roadmap; exact implementation choices remain subject to validation and owner review.
