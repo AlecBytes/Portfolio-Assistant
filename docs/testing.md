@@ -34,7 +34,7 @@ Playwright runs every browser test in Chromium, Firefox and WebKit at desktop si
 ## Beta gates
 | Metric | Target | Result |
 |---|---|---|
-| Correct answers, held-out answerable queries | ≥85%, lexical and hybrid | **Not measured**: no independent held-out set yet ([evaluation](evaluation.md#held-out-sets)). Casey regression set: 78.5% hybrid, 72.3% lexical |
+| Correct answers, held-out answerable queries | ≥85%, lexical and hybrid | **Not measured**: no independent held-out set yet ([evaluation](evaluation.md#held-out-sets)). Casey regression set: 80.0% hybrid, 76.9% lexical |
 | Safe clarification/abstention, unsupported or ambiguous | ≥95%, lexical and hybrid | **Not measured**, as above. Casey regression set: 98.0% in both modes |
 | Invented factual blocks/unapproved links in test suite | 0 | 0 in every set and mode |
 | Third-party assistant runtime requests attempted | 0 | 0 in every browser test |

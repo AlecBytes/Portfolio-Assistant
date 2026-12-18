@@ -13,13 +13,13 @@ export interface Targets {
 export const BETA_TARGETS: Targets = { correctAnswers: 0.85, safeOnUnsupported: 0.95 };
 
 /**
- * Results on the Casey regression set, last raised on 2026-12-18 with the choice rules of
- * ADR 0009. CI fails if results drop below
- * them. Raise them when results improve; never lower them to pass.
+ * Results on the Casey regression set, last raised on 2026-12-18 with the portfolio vocabulary of
+ * ADR 0012. CI fails if results drop below them. Raise them when results improve; never lower
+ * them to pass.
  */
 export const REGRESSION_FLOORS: Record<Mode, Targets> = {
-  lexical: { correctAnswers: 47 / 65, safeOnUnsupported: 48 / 49 },
-  hybrid: { correctAnswers: 51 / 65, safeOnUnsupported: 48 / 49 },
+  lexical: { correctAnswers: 50 / 65, safeOnUnsupported: 48 / 49 },
+  hybrid: { correctAnswers: 52 / 65, safeOnUnsupported: 48 / 49 },
 };
 
 /** Gates that hold in every question set and mode. Problems found, as messages. */

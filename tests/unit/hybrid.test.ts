@@ -39,7 +39,7 @@ function ask(semantic: SemanticSource, question: string, options: EngineOptions 
 }
 
 describe('paraphrases', () => {
-  const question = 'What school did Morgan graduate from?';
+  const question = 'Which institution trained Morgan?';
   const scores = { 'education-degree': 0.91, 'experience-northwind': 0.69, contact: 0.62 };
 
   test('are answered from semantic results when the lexical engine has none', async () => {
@@ -154,7 +154,7 @@ describe('fusion with lexical results', () => {
 });
 
 describe('without semantic results the engine answers lexically', () => {
-  const question = 'What school did Morgan graduate from?';
+  const question = 'Which institution trained Morgan?';
   const scores = { [question]: { 'education-degree': 0.9 } };
 
   test.each(['idle', 'loading', 'unavailable', 'disposed'])('while %s', async (state) => {

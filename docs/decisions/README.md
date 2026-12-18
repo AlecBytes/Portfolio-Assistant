@@ -12,6 +12,7 @@ ADRs capture why consequential decisions were made. Feature specs describe what 
 - [0008 – Held-out, regression and tuning question sets](0008-evaluation-protocol.md)
 - [0009 – Offer a choice when the evidence points to several entries](0009-offer-a-choice.md)
 - [0010 – Keep all-MiniLM-L6-v2 after comparing small embedding models](0010-keep-minilm.md)
-- [0011 – Built-in portfolio vocabulary for paraphrases](0011-portfolio-vocabulary.md) (approved, not implemented yet: #19)
+- [0011 – Built-in portfolio vocabulary for paraphrases](0011-portfolio-vocabulary.md)
+- [0012 – Portfolio vocabulary as concept tokens](0012-portfolio-vocabulary-design.md)
 
 These initial records reflect the roadmap; exact implementation choices remain subject to validation and owner review.
