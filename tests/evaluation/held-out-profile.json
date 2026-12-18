@@ -86,7 +86,16 @@
       "answer": "Casey deploys services on AWS using Lambda and ECS, describes infrastructure with Terraform and packages applications with Docker.",
       "category": "skills",
       "aliases": ["What cloud platforms does Casey use?", "Does Casey know DevOps?"],
-      "keywords": ["cloud", "infrastructure", "AWS", "Lambda", "ECS", "Terraform", "Docker", "DevOps"],
+      "keywords": [
+        "cloud",
+        "infrastructure",
+        "AWS",
+        "Lambda",
+        "ECS",
+        "Terraform",
+        "Docker",
+        "DevOps"
+      ],
       "sources": [{ "label": "Skills", "url": "https://example.com/casey/skills" }]
     },
     {
@@ -115,7 +124,9 @@
       "entityIds": ["ledgerline"],
       "aliases": ["What is Ledgerline?", "Is Ledgerline open source?"],
       "keywords": ["open source", "library", "Go", "accounting", "bookkeeping", "MIT"],
-      "sources": [{ "label": "Ledgerline repository", "url": "https://example.com/casey/ledgerline" }],
+      "sources": [
+        { "label": "Ledgerline repository", "url": "https://example.com/casey/ledgerline" }
+      ],
       "relatedIds": ["project-tidepool"]
     },
     {
