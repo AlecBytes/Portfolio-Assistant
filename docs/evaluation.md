@@ -50,23 +50,24 @@ Each question starts a new conversation; `before` questions are asked first in t
 `npm test` checks every gate with keyword matching; `npm run test:model` checks both modes with the model. Floors are in [gates.ts](../tests/evaluation/gates.ts). They may only be raised, and the beta targets are never lowered.
 
 ## Current results
-**The beta gates have not been measured for the current engine**: no independent held-out set exists yet, so issue #8 stays open. On the Casey regression set, after [ADR 0009](decisions/0009-offer-a-choice.md):
+**The beta gates have not been measured for the current engine**: no independent held-out set exists yet, so issue #8 stays open. On the Casey regression set, after [ADR 0009](decisions/0009-offer-a-choice.md) and the portfolio vocabulary of [ADR 0012](decisions/0012-portfolio-vocabulary-design.md):
 
 | Casey regression | Lexical | Hybrid |
 |---|---|---|
-| Correct answers, answerable questions | 72.3% (47/65) | 78.5% (51/65) |
+| Correct answers, answerable questions | 76.9% (50/65) | 80.0% (52/65) |
 | Wrong answers | 0 | 0 |
 | Not answered, unsupported or ambiguous questions | 98.0% (48/49) | 98.0% (48/49) |
 | Unsupported questions answered | 0 of 40 | 0 of 40 |
 | Text or links not from an approved entry | 0 | 0 |
 
-These overstate accuracy on new content, because the rules were designed from these failures. Most remaining misses are paraphrases that share no meaningful word with the entry, such as "Is Casey available for hire?"; [ADR 0011](decisions/0011-portfolio-vocabulary.md) addresses them, to be built in #19 before the held-out set is written. Comparing small embedding models did not help ([ADR 0010](decisions/0010-keep-minilm.md)).
+These overstate accuracy on new content, because the rules and the vocabulary were designed knowing these failures. Most remaining misses are paraphrases with words no entry or concept covers, such as "Has Casey presented at any events?", and job questions that now offer a choice. Comparing small embedding models did not help ([ADR 0010](decisions/0010-keep-minilm.md)).
 
 ## History
 | Date | Engine | Set | Lexical correct / not answered | Hybrid correct / not answered |
 |---|---|---|---|---|
 | 2026-12-18 | Before ADR 0009 | Casey, as held-out | 69.2% / 89.8% | 75.4% / 89.8% |
 | 2026-12-18 | ADR 0009 | Casey, as regression | 72.3% / 98.0% | 78.5% / 98.0% |
+| 2026-12-18 | ADR 0012 vocabulary | Casey, as regression | 76.9% / 98.0% | 80.0% / 98.0% |
 
 ## Limitations
 - **Small sets.** With 65 answerable questions, one question is 1.5 percentage points. Several held-out sets from different authors would give a steadier measure.

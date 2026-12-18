@@ -30,15 +30,17 @@ The hash allows the demo page's own inline style; the component's styles need no
 
 | Part | Size | gzip | Brotli |
 |---|---|---|---|
-| Page script (engine, chat component, semantic client) | 80.1 kB | 27.4 kB | 24.4 kB |
+| Page script (engine, chat component, semantic client) | 87.2 kB | 29.7 kB | 26.4 kB |
 | Knowledge and manifest | 3.9 kB | 1.5 kB | 1.3 kB |
 | Semantic vectors and index | 37.1 kB | 34.4 kB | 34.1 kB |
 | Worker | 0.15 MB | 41.9 kB | 36.2 kB |
 | Tokenizer | 0.71 MB | 0.21 MB | 0.15 MB |
 | WebAssembly runtime | 14.85 MB | 3.83 MB | 2.45 MB |
 | Model weights | 22.97 MB | 15.81 MB | 15.44 MB |
-| **Keyword matching only** | **84.0 kB** | **28.9 kB** | **25.6 kB** |
-| **With semantic search** | **38.81 MB** | **19.94 MB** | **18.14 MB** |
+| **Keyword matching only** | **91.0 kB** | **31.3 kB** | **27.6 kB** |
+| **With semantic search** | **38.81 MB** | **19.95 MB** | **18.14 MB** |
+
+Measured on 2026-12-18. The page script grew by 7.1 kB (2.3 kB gzip) with the choice rules of [ADR 0009](decisions/0009-offer-a-choice.md) and the portfolio vocabulary of [ADR 0012](decisions/0012-portfolio-vocabulary-design.md); the vocabulary module is 3.9 kB minified, 1.6 kB gzip.
 
 The knowledge and vectors grow with the knowledge base: about 1.5 kB per vector, one vector per distinct title, alias and answer. Model weights are within the 35 MB target in [testing](testing.md#proposed-beta-gates-not-measured).
 

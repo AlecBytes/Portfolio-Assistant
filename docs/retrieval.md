@@ -52,7 +52,9 @@ The thresholds were chosen on the tuning questions below. [Evaluation](evaluatio
 
 **Matching.** Only words missing from the index are corrected. Words need at least five letters, and the first letter must match. Words of five to seven letters may have one missing or extra letter; longer words may have two wrong letters. Swapped letters are accepted at either length. A word may be completed if at least 75% of it is typed.
 
-**Match gate.** Coverage is the share of the question's meaningful words that an entry contains. Corrected words count 0.8. Words common to most portfolio questions, such as "experience" and "project", share a weight of 0.25. An entity's name counts as one word. Entries below `minCoverage` are not used.
+**Portfolio vocabulary.** A fixed list of general portfolio concepts lets a question use other words than the owner did: "available for hire" finds an entry with the keyword "hiring", and "UI" one about "user interfaces". Each group holds only words that mean the same thing in a portfolio, never kinds of the same thing such as "bachelor" and "master". [ADR 0012](decisions/0012-portfolio-vocabulary-design.md) explains the design; [vocabulary.ts](../src/core/retrieval/vocabulary.ts) holds the list. It does not replace aliases: an owner's own words still match more strongly.
+
+**Match gate.** Coverage is the share of the question's meaningful words that an entry contains. Corrected words, and words matched through the portfolio vocabulary, count 0.8. Words common to most portfolio questions, such as "experience" and "project", share a weight of 0.25. An entity's name counts as one word. Entries below `minCoverage` are not used.
 
 **Ranking.** A question that is an entry's title or alias ranks that entry first. Otherwise the score is the MiniSearch relevance multiplied by coverage, and by 1.5 if the question names one of the entry's entities. Equal scores are ordered by entry ID.
 
@@ -63,6 +65,7 @@ The thresholds were chosen on the tuning questions below. [Evaluation](evaluatio
 | `keywords` | 2.5 |
 | `category` | 1.5 |
 | `answer` | 1 |
+| Portfolio concepts the entry names | 1 |
 
 Scores rank entries for one question. They are not probabilities and cannot be compared between questions, knowledge bases or retrievers. [ADR 0004](decisions/0004-coverage-gated-lexical-answers.md) explains why coverage, not the score, decides whether to answer.
 

@@ -2,6 +2,7 @@ import MiniSearch from 'minisearch';
 import type { KnowledgeBase, KnowledgeEntry } from '../knowledge/types.js';
 import { hasSameLetters, isMistypedFiller, stem, tokenize } from './text.js';
 import type { RetrievalCandidate, Retriever } from './types.js';
+import { Vocabulary } from './vocabulary.js';
 
 export interface LexicalCandidate extends RetrievalCandidate {
   /** Share of the question's meaningful words that the entry contains, from 0 to 1. */
@@ -48,12 +49,16 @@ const FIELD_BOOSTS = {
   keywords: 2.5,
   category: 1.5,
   answer: 1,
+  /** Portfolio concepts the entry's words name, such as availability or education. */
+  concepts: 1,
 };
 const FIELDS = Object.keys(FIELD_BOOSTS) as (keyof typeof FIELD_BOOSTS)[];
 
 const ENTITY_BOOST = 1.5;
 /** How much a corrected spelling counts compared with an exact word. */
 const APPROXIMATE_WEIGHT = 0.8;
+/** How much a word counts when the entry has another word for the same portfolio concept. */
+const RELATED_WEIGHT = 0.8;
 /**
  * Words common to most portfolio questions. Together they count for little next to a specific
  * word, so "Python experience" is mainly about Python.
@@ -72,6 +77,8 @@ interface IndexedEntry {
   terms: Set<string>;
   /** Terms outside the answer text, where the owner chose them to describe the entry. */
   curatedTerms: Set<string>;
+  /** Concept tokens of the portfolio concepts the entry names. */
+  concepts: string[];
   questions: Set<string>;
 }
 
@@ -80,6 +87,8 @@ interface ResolvedTerm {
   matches: string[];
   weight: number;
   generic: boolean;
+  /** Token of the portfolio concept the word names, when some entry names it too. */
+  concept?: string;
 }
 
 /** One idea in the question: a word, or several words naming a known entity. */
@@ -95,9 +104,13 @@ interface Unit {
 export class LexicalRetriever implements Retriever<LexicalCandidate> {
   private readonly index = new MiniSearch<KnowledgeEntry>({
     fields: FIELDS,
-    tokenize: contentTerms,
+    tokenize: (text, field) => (field === 'concepts' ? text.split(' ') : contentTerms(text)),
     // "Node.js" is also found as "node".
     processTerm: (term) => (term.endsWith('.js') ? [term, term.slice(0, -3)] : term),
+    extractField: (entry, field) =>
+      field === 'concepts'
+        ? (this.entries.get(entry.id)?.concepts.join(' ') ?? '')
+        : entry[field as keyof KnowledgeEntry],
   });
   private readonly entries = new Map<string, IndexedEntry>();
   private readonly vocabulary = new Set<string>();
@@ -106,17 +119,43 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
   private readonly entityPhrases: { entityId: string; terms: string[] }[];
   /** Each category's terms and entries. */
   private readonly categories = new Map<string, { terms: string[]; entryIds: string[] }>();
+  /** Concept tokens that some entry names. */
+  private readonly indexedConcepts = new Set<string>();
+  /** Concepts with a generic member, such as "job": all their words count as generic. */
+  private readonly genericConcepts: ReadonlySet<string>;
 
-  constructor(knowledgeBase: KnowledgeBase) {
+  /** @param related Portfolio concepts; `new Vocabulary([])` turns them off. */
+  constructor(
+    knowledgeBase: KnowledgeBase,
+    private readonly related = new Vocabulary(),
+  ) {
+    this.genericConcepts = related.conceptsWhere((term) => GENERIC_TERMS.has(term));
     const entityTerms = new Map<string, string[]>();
     for (const entry of knowledgeBase.entries) {
       const curated = [entry.title, entry.category, ...entry.entityIds];
       curated.push(...entry.aliases, ...entry.keywords);
       const curatedTerms = new Set(curated.flatMap(indexTerms));
       const terms = new Set([...curatedTerms, ...indexTerms(entry.answer)]);
-      const questions = new Set([entry.title, ...entry.aliases].map(questionKey));
-      this.entries.set(entry.id, { entry, terms, curatedTerms, questions });
       for (const term of terms) this.vocabulary.add(term);
+      // Each text separately, so that a phrase cannot span a title and a keyword.
+      const curatedConcepts = curated.flatMap((text) => [...related.concepts(contentTerms(text))]);
+      const concepts = new Set([
+        ...curatedConcepts,
+        ...related.concepts(contentTerms(entry.answer)),
+      ]);
+      for (const concept of curatedConcepts) curatedTerms.add(concept);
+      for (const concept of concepts) {
+        terms.add(concept);
+        this.indexedConcepts.add(concept);
+      }
+      const questions = new Set([entry.title, ...entry.aliases].map(questionKey));
+      this.entries.set(entry.id, {
+        entry,
+        terms,
+        curatedTerms,
+        concepts: [...concepts].sort(),
+        questions,
+      });
       for (const id of entry.entityIds) entityTerms.set(id, contentTerms(id));
       const category = this.categories.get(entry.category);
       if (category) category.entryIds.push(entry.id);
@@ -195,7 +234,7 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
       const score = (relevance.get(entryId) ?? 0) * coverage * (namesEntity ? ENTITY_BOOST : 1);
       const specific = units.filter(({ generic }) => !generic);
       const partial =
-        specific.some((unit) => covers(unit, indexed.curatedTerms)) &&
+        specific.some((unit) => coversLiterally(unit, indexed.curatedTerms)) &&
         specific.some((unit) => !covers(unit, indexed.terms));
       // Rounding keeps floating-point noise from deciding ties.
       candidates.push({
@@ -213,21 +252,32 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
     );
   }
 
-  /** Matches each meaningful word of the question to the index, correcting small typos. */
+  /**
+   * Matches each meaningful word of the question to the index, correcting small typos, and notes
+   * the portfolio concept it names, if an entry names it too.
+   */
   private resolve(query: string): ResolvedTerm[] {
-    const terms = new Set(contentTerms(query).filter((term) => !this.nameTerms.has(term)));
+    const terms = contentTerms(query).filter((term) => !this.nameTerms.has(term));
+    const concepts = this.related.find(terms);
     const resolved: ResolvedTerm[] = [];
-    for (const term of terms) {
-      const generic = GENERIC_TERMS.has(term);
+    const seen = new Set<string>();
+    for (const [position, term] of terms.entries()) {
+      if (seen.has(term)) continue;
+      seen.add(term);
+      const found = concepts[position];
+      const concept = found !== undefined && this.indexedConcepts.has(found) ? found : undefined;
+      const generic =
+        GENERIC_TERMS.has(term) || (concept !== undefined && this.genericConcepts.has(concept));
+      const related = concept === undefined ? {} : { concept };
       const exact = this.exactMatch(term);
       if (exact !== undefined) {
-        resolved.push({ matches: [exact], weight: 1, generic });
+        resolved.push({ matches: [exact], weight: 1, generic, ...related });
         continue;
       }
       const matches = this.approximateMatches(term);
       // Checked last, so that a real word in the index wins over a mistyped filler.
-      if (matches.length === 0 && isMistypedFiller(term)) continue;
-      resolved.push({ matches, weight: APPROXIMATE_WEIGHT, generic });
+      if (matches.length === 0 && concept === undefined && isMistypedFiller(term)) continue;
+      resolved.push({ matches, weight: APPROXIMATE_WEIGHT, generic, ...related });
     }
     return resolved;
   }
@@ -246,6 +296,8 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
         if (filler || this.nameTerms.has(term) || GENERIC_TERMS.has(term)) continue;
         if (this.exactMatch(term) !== undefined || this.approximateMatches(term).length > 0)
           continue;
+        const concept = this.related.conceptOf(term);
+        if (concept !== undefined && this.indexedConcepts.has(concept)) continue;
         names.add(term);
       }
     }
@@ -309,6 +361,8 @@ export class LexicalRetriever implements Retriever<LexicalCandidate> {
     const weights = new Map(
       terms.flatMap(({ matches, weight }) => matches.map((match) => [match, weight] as const)),
     );
+    for (const { concept } of terms)
+      if (concept !== undefined) weights.set(concept, RELATED_WEIGHT);
     const results = this.index.search(
       { queries: [...weights.keys()] },
       {
@@ -343,16 +397,31 @@ function questionKey(text: string): string {
 
 function coveredWeight(unit: Unit, { terms, curatedTerms }: IndexedEntry): number {
   // A generic word that merely appears in an answer says little about what the entry covers.
-  const covered = covers(unit, unit.generic ? curatedTerms : terms);
-  return covered ? unit.weight * Math.min(...unit.terms.map(({ weight }) => weight)) : 0;
+  const available = unit.generic ? curatedTerms : terms;
+  return unit.weight * Math.min(...unit.terms.map((term) => termWeight(term, available)));
+}
+
+/** How much an entry with these terms covers a word of the question: 0 when it does not. */
+function termWeight({ matches, weight, concept }: ResolvedTerm, terms: ReadonlySet<string>) {
+  if (matches.some((match) => terms.has(match))) return weight;
+  return concept !== undefined && terms.has(concept) ? RELATED_WEIGHT : 0;
 }
 
 function coversTerm(unit: Unit, term: string): boolean {
   return unit.terms.some(({ matches }) => matches.includes(term));
 }
 
-function covers(unit: Unit, terms: ReadonlySet<string>): boolean {
+/**
+ * Whether the entry has the question's own words, not only related ones. Used for `partial`, so
+ * that the portfolio vocabulary adds lexical matches without adding reasons to ignore semantic
+ * search.
+ */
+function coversLiterally(unit: Unit, terms: ReadonlySet<string>): boolean {
   return unit.terms.every(({ matches }) => matches.some((match) => terms.has(match)));
+}
+
+function covers(unit: Unit, terms: ReadonlySet<string>): boolean {
+  return unit.terms.every((term) => termWeight(term, terms) > 0);
 }
 
 function compareIds(a: string, b: string): number {

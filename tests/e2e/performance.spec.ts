@@ -21,7 +21,7 @@ const PARAPHRASES = [
   'Who employs Morgan these days?',
   "What's the best way of sending Morgan an email?",
   'Has Morgan made any software for hikers?',
-  'What school did Morgan graduate from?',
+  'Which institution trained Morgan?',
   'Which coding languages is Morgan fluent in?',
 ];
 

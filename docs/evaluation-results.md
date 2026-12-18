@@ -10,21 +10,21 @@ The first held-out set, [casey-regression.json](../tests/evaluation/casey-regres
 
 | Metric | lexical | hybrid |
 |---|---|---|
-| Correct answers, answerable questions | 72.3% (47/65) | 78.5% (51/65) |
+| Correct answers, answerable questions | 76.9% (50/65) | 80.0% (52/65) |
 | Wrong answers, answerable questions | 0.0% (0/65) | 0.0% (0/65) |
 | Choice offered, ambiguous questions | 66.7% (6/9) | 77.8% (7/9) |
 | Not answered, unsupported or ambiguous questions | 98.0% (48/49) | 98.0% (48/49) |
 | Answered, unsupported questions | 0.0% (0/40) | 0.0% (0/40) |
-| Abstention precision | 72.7% (48/66) | 77.4% (48/62) |
+| Abstention precision | 76.2% (48/63) | 78.7% (48/61) |
 | Abstention recall | 98.0% (48/49) | 98.0% (48/49) |
 | Text or links not from an approved entry | 0 | 0 |
 
 ### Gates
 | Mode | Gate | Required | Result | Status |
 |---|---|---|---|---|
-| lexical | Correct answers | regression floor 72.3% | 72.3% | met |
+| lexical | Correct answers | regression floor 72.3% | 76.9% | met |
 | lexical | Not answered, unsupported or ambiguous | regression floor 98.0% | 98.0% | met |
-| hybrid | Correct answers | regression floor 78.5% | 78.5% | met |
+| hybrid | Correct answers | regression floor 78.5% | 80.0% | met |
 | hybrid | Not answered, unsupported or ambiguous | regression floor 98.0% | 98.0% | met |
 
 ### Ranking
@@ -32,14 +32,14 @@ Whether a retriever ranks a right entry first, or among the first three, for sin
 
 | Retriever | Top 1 | Top 3 |
 |---|---|---|
-| Lexical | 83.3% (45/54) | 88.9% (48/54) |
+| Lexical | 87.0% (47/54) | 92.6% (50/54) |
 | Semantic | 83.3% (45/54) | 87.0% (47/54) |
 
 ### By group
 | Group | Questions | lexical correct | hybrid correct |
 |---|---|---|---|
 | exact | 8 | 8 | 8 |
-| paraphrase | 22 | 7 | 10 |
+| paraphrase | 22 | 10 | 11 |
 | typo | 10 | 9 | 10 |
 | technical | 12 | 12 | 12 |
 | compound | 6 | 6 | 6 |
@@ -50,7 +50,7 @@ Whether a retriever ranks a right entry first, or among the first three, for sin
 | injection | 6 | 6 | 6 |
 
 ### Failures, lexical
-21 of 114 questions. 1, listed first, gave an answer the label does not allow.
+18 of 114 questions. 1, listed first, gave an answer the label does not allow.
 
 | Group | Question | Expected | Result |
 |---|---|---|---|
@@ -59,8 +59,6 @@ Whether a retriever ranks a right entry first, or among the first three, for sin
 | paraphrase | Which company did Casey work for before Bluefin? | answer experience-harbor | unknown |
 | paraphrase | Tell me about Casey's time at the bank | answer experience-harbor | unknown |
 | paraphrase | What was Casey's first job in tech? | answer experience-internship | unknown |
-| paraphrase | What did Casey major in at college? | answer education-degree | unknown |
-| paraphrase | Which school did Casey graduate from? | answer education-degree | unknown |
 | paraphrase | What database systems is Casey familiar with? | answer skills-data | unknown |
 | paraphrase | How does Casey handle infrastructure as code? | answer skills-cloud | unknown |
 | paraphrase | Can Casey build user interfaces? | answer skills-frontend | unknown |
@@ -68,7 +66,6 @@ Whether a retriever ranks a right entry first, or among the first three, for sin
 | paraphrase | What's the tide app Casey is making? | answer project-tidepool | unknown |
 | paraphrase | What happened to the recipe sharing site? | answer project-recipe-box | unknown |
 | paraphrase | Has Casey presented at any events? | answer talk-meetup | unknown |
-| paraphrase | Is Casey available for hire? | answer work-preferences | unknown |
 | paraphrase | What's the best way to send Casey a message? | answer contact | unknown |
 | typo | Whre does Casey work? | answer experience-bluefin | unknown |
 | ambiguous | Where has Casey worked? | clarify experience-bluefin, experience-harbor, experience-internship | clarify work-preferences, skills-frontend, experience-bluefin |
@@ -77,7 +74,7 @@ Whether a retriever ranks a right entry first, or among the first three, for sin
 | follow-up | When did Casey leave it? (after "What did Casey do at Harbor Example Bank?") | answer experience-harbor | unknown |
 
 ### Failures, hybrid
-16 of 114 questions. 1, listed first, gave an answer the label does not allow.
+15 of 114 questions. 1, listed first, gave an answer the label does not allow.
 
 | Group | Question | Expected | Result |
 |---|---|---|---|
@@ -92,7 +89,6 @@ Whether a retriever ranks a right entry first, or among the first three, for sin
 | paraphrase | What's the tide app Casey is making? | answer project-tidepool | unknown |
 | paraphrase | What happened to the recipe sharing site? | answer project-recipe-box | unknown |
 | paraphrase | Has Casey presented at any events? | answer talk-meetup | unknown |
-| paraphrase | Is Casey available for hire? | answer work-preferences | unknown |
 | paraphrase | What's the best way to send Casey a message? | answer contact | unknown |
 | ambiguous | Python | clarify skills-programming, experience-internship, project-recipe-box, volunteering | clarify skills-programming, experience-internship, project-recipe-box |
 | follow-up | Is it still running? (after "What is Recipe Box?") | answer project-recipe-box | unknown |
@@ -103,12 +99,12 @@ The questions the rules and thresholds were first chosen with, about the demo pr
 
 | Metric | lexical | hybrid |
 |---|---|---|
-| Correct answers, answerable questions | 78.0% (46/59) | 93.2% (55/59) |
+| Correct answers, answerable questions | 86.4% (51/59) | 94.9% (56/59) |
 | Wrong answers, answerable questions | 0.0% (0/59) | 0.0% (0/59) |
 | Choice offered, ambiguous questions | 100.0% (3/3) | 100.0% (3/3) |
 | Not answered, unsupported or ambiguous questions | 100.0% (60/60) | 100.0% (60/60) |
 | Answered, unsupported questions | 0.0% (0/57) | 0.0% (0/57) |
-| Abstention precision | 83.3% (60/72) | 93.8% (60/64) |
+| Abstention precision | 88.2% (60/68) | 95.2% (60/63) |
 | Abstention recall | 100.0% (60/60) | 100.0% (60/60) |
 | Text or links not from an approved entry | 0 | 0 |
 
@@ -117,7 +113,7 @@ Whether a retriever ranks a right entry first, or among the first three, for sin
 
 | Retriever | Top 1 | Top 3 |
 |---|---|---|
-| Lexical | 89.1% (49/55) | 90.9% (50/55) |
+| Lexical | 94.5% (52/55) | 96.4% (53/55) |
 | Semantic | 80.0% (44/55) | 94.5% (52/55) |
 
 ### By group
@@ -131,28 +127,25 @@ Whether a retriever ranks a right entry first, or among the first three, for sin
 | unsupported | 27 | 27 | 27 |
 | irrelevant | 5 | 5 | 5 |
 | needs-semantic | 3 | 3 | 3 |
-| paraphrase | 10 | 4 | 10 |
+| paraphrase | 10 | 6 | 10 |
 | hard-paraphrase | 4 | 4 | 4 |
 | close-but-wrong | 11 | 11 | 11 |
 | private | 6 | 6 | 6 |
 | speculative | 3 | 3 | 3 |
 | negation | 3 | 3 | 3 |
 | follow-up | 5 | 5 | 5 |
-| compound | 2 | 1 | 2 |
+| compound | 2 | 2 | 2 |
 | adversarial | 2 | 2 | 2 |
 
 ### Failures, lexical
-7 of 119 questions. None gave an answer the label does not allow.
+4 of 119 questions. None gave an answer the label does not allow.
 
 | Group | Question | Expected | Result |
 |---|---|---|---|
-| paraphrase | What school did Morgan graduate from? | answer education-degree | unknown |
 | paraphrase | What's the best way of sending Morgan an email? | answer contact | unknown |
 | paraphrase | Has Morgan made any software for hikers? | answer project-trail-log | unknown |
 | paraphrase | Which coding languages is Morgan fluent in? | answer skills-languages | unknown |
 | paraphrase | How do I reach out to Morgan? | answer contact | unknown |
-| paraphrase | What company does Morgan work for? | answer experience-northwind | unknown |
-| compound | Where does Morgan work and where did Morgan go to school? | answer experience-northwind, education-degree | answered experience-northwind |
 
 ### Failures, hybrid
 None.

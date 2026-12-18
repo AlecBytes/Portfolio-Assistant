@@ -1,6 +1,6 @@
 # ADR 0011: Built-in portfolio vocabulary for paraphrases
 
-Status: Approved by the owner on 2026-12-18, to be built in its own issue and PR (#19) before the independent held-out set is written. Not implemented yet; the implementing change records its design in its own ADR.
+Status: Approved by the owner on 2026-12-18. Implemented in #19; [ADR 0012](0012-portfolio-vocabulary-design.md) records the design and results.
 
 ## Context
 After [ADR 0009](0009-offer-a-choice.md), the remaining misses on the Casey regression set are mostly paraphrases that share no meaningful word with the entry: "Is Casey available for hire?" (entry: "open to remote or hybrid roles", keyword "hiring"), "Can Casey build user interfaces?" (keywords "frontend", "UI"), "Has Casey presented at any events?" (keywords "talk", "meetup"). Semantic search ranks the right entry first for most of them, but its lead is below the margin that keeps unsupported questions unanswered ([ADR 0010](0010-keep-minilm.md)).

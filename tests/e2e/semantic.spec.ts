@@ -50,7 +50,7 @@ test.describe('semantic search', () => {
 
     const started = Date.now();
     // Focusing the question box starts the model; the first answer does not wait for it.
-    const first = await ask(page, 'What school did Morgan graduate from? zebrasentinel');
+    const first = await ask(page, 'Which institution trained Morgan? zebrasentinel');
     await expect(first).toContainText(NO_MATCH);
     await expect(page.locator('.status')).toContainText('Loading smarter matching');
     await expect.poll(() => semanticState(page), { timeout: 60_000 }).toBe('ready');
@@ -90,7 +90,7 @@ test.describe('semantic search', () => {
     expect(urls).toContain('/Portfolio-Assistant/assistant/model/model_quantized.onnx');
     // No question text appears in any request URL or body.
     const sent = network.sameOrigin.map(({ url, body }) => `${url} ${body}`).join(' ');
-    expect(sent).not.toMatch(/zebrasentinel|school|graduate|employs|hikers/i);
+    expect(sent).not.toMatch(/zebrasentinel|institution|school|graduate|employs|hikers/i);
     expect(network.sameOrigin.filter(({ body }) => body)).toEqual([]);
 
     // Nothing about the conversation is stored.

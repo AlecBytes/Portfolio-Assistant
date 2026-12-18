@@ -6,6 +6,7 @@ import { ask, guardNetwork, questionBox, replies, timedAsk } from './helpers.js'
 
 const WORK = 'Morgan has worked as a software engineer at Northwind Sample Co. since 2021';
 const DEGREE = "Morgan earned a bachelor's degree in computer science";
+const TRAIL_LOG = 'Trail Log is a personal project by Morgan';
 
 function semanticState(page: Page): Promise<string | undefined> {
   return page.evaluate(() => document.querySelector('portfolio-assistant')?.semantic?.status.state);
@@ -108,7 +109,9 @@ test('runs under a strict Content Security Policy without violations', async ({
   await expect(await ask(page, 'Where does Morgan work?')).toContainText(WORK);
   await expect.poll(() => semanticState(page), { timeout: 90_000 }).toBe('ready');
   // A paraphrase only semantic search answers, so the worker and WebAssembly ran.
-  await expect(await ask(page, 'What school did Morgan graduate from?')).toContainText(DEGREE);
+  await expect(await ask(page, 'Has Morgan made any software for hikers?')).toContainText(
+    TRAIL_LOG,
+  );
   await page.getByRole('radio', { name: 'Floating button' }).check();
   await page.getByRole('button', { name: 'Ask about Morgan Example' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
