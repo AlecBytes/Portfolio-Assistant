@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import {
   createAssistantEngine,
   type KnowledgeBase,
+  type EngineOptions,
   type QueryResult,
   type RetrievalCandidate,
   type SemanticSource,
@@ -33,8 +34,8 @@ function ids(result: QueryResult): string[] {
   return [];
 }
 
-function ask(semantic: SemanticSource, question: string) {
-  return createAssistantEngine(sample, { semantic }).query(question);
+function ask(semantic: SemanticSource, question: string, options: EngineOptions = {}) {
+  return createAssistantEngine(sample, { semantic, ...options }).query(question);
 }
 
 describe('paraphrases', () => {
@@ -110,15 +111,25 @@ describe('fusion with lexical results', () => {
   });
 
   test('breaks a lexical tie when one entry is clearly more similar', async () => {
-    const question = 'What projects has Morgan built?';
-    const decisive = { 'project-trail-log': 0.8, 'project-task-organizer': 0.6 };
-    expect(ids(await ask(fakeSemantic({ [question]: decisive }), question))).toEqual([
-      'project-trail-log',
+    // Three entries mention TypeScript; with this ratio they tie.
+    const question = 'TypeScript';
+    const options = { ambiguityRatio: 0.9 };
+    const decisive = { 'project-task-organizer': 0.8, 'skills-languages': 0.6 };
+    expect(ids(await ask(fakeSemantic({ [question]: decisive }), question, options))).toEqual([
+      'project-task-organizer',
     ]);
 
-    const close = { 'project-trail-log': 0.8, 'project-task-organizer': 0.75 };
-    const result = await ask(fakeSemantic({ [question]: close }), question);
+    const close = { 'project-task-organizer': 0.8, 'skills-languages': 0.75 };
+    const result = await ask(fakeSemantic({ [question]: close }), question, options);
     expect(result).toMatchObject({ status: 'clarify', reason: 'ambiguous' });
+  });
+
+  test('offers the entries of a category the question names, whatever the similarity', async () => {
+    const question = 'What projects has Morgan built?';
+    const decisive = { 'project-trail-log': 0.8, 'project-task-organizer': 0.6 };
+    const result = await ask(fakeSemantic({ [question]: decisive }), question);
+    expect(result).toMatchObject({ status: 'clarify' });
+    expect(ids(result).sort()).toEqual(['project-task-organizer', 'project-trail-log']);
   });
 
   test('orders candidates by rank, with the answer first', async () => {

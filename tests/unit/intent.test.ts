@@ -52,6 +52,7 @@ describe('traits', () => {
         sensitive: false,
         speculative: false,
         reference: false,
+        usage: false,
       });
     }
   });

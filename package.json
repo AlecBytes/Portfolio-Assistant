@@ -68,7 +68,8 @@
     "prepare:demo": "node scripts/prepare-demo.js",
     "test:model": "vitest run --config vitest.model.config.ts",
     "evaluate": "node scripts/evaluate.js",
-    "measure:assets": "node scripts/measure-assets.js"
+    "measure:assets": "node scripts/measure-assets.js",
+    "compare:models": "node scripts/compare-models.js"
   },
   "dependencies": {
     "@huggingface/tokenizers": "0.2.0",

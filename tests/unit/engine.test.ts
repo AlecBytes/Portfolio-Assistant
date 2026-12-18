@@ -157,7 +157,7 @@ describe('configuration', () => {
     expect(answerIds(await lenient.query(question))).toEqual(['project-task-organizer']);
 
     const cautious = createAssistantEngine(sample, { ambiguityRatio: 0.5 });
-    expect((await cautious.query('Does Morgan know TypeScript?')).status).toBe('clarify');
+    expect((await cautious.query('Tell me about TypeScript')).status).toBe('clarify');
   });
 
   test.each([0, -1, 1.1, NaN])('rejects a threshold of %s', (value) => {

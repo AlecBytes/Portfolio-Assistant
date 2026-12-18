@@ -1,6 +1,6 @@
 # ADR 0006: Lexical evidence decides; semantic similarity fills gaps
 
-Status: Accepted, pending owner review. Implemented in issue #6. Thresholds are provisional until the evaluation in issue #8.
+Status: Accepted, pending owner review. Implemented in issue #6. Thresholds are provisional until the evaluation in issue #8. Amended by [ADR 0009](0009-offer-a-choice.md) (proposed), which lets semantic similarity turn a lexical answer into a choice.
 
 ## Context
 The engine combines keyword (lexical) and embedding (semantic) search. The two produce scores on different scales: MiniSearch relevance depends on the knowledge base, and cosine similarity on the model. The spec asks for rank fusion or calibrated normalization, explicit entities that outweigh misleading similarity, and abstention on weak evidence.

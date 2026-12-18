@@ -12,7 +12,7 @@
 | [Chat interface](chat-interface.md) | UI modes, states, theming and accessibility | #7 |
 | [Privacy and security](privacy-security.md) | Runtime network boundary, public data, security controls | #5, #7, #8 |
 | [Testing and evaluation](testing.md) | Tests, CI and beta quality gates | #8 |
-| [Retrieval evaluation](evaluation.md) | Question sets, scoring, gate results and exceptions; [generated results](evaluation-results.md) | #8 |
+| [Retrieval evaluation](evaluation.md) | Question sets, scoring, gates and results; [generated results](evaluation-results.md); [writing a held-out set](held-out-authoring.md) | #8 |
 | [Browser support and performance](performance.md) | Supported browsers, CSP, asset size, model loading and measurements | #8 |
 | [Development](development.md) | Repo layout, workflow, CI and documentation maintenance | #2 |
 | [Distribution](distribution.md) | Demo, packaging, licensing, release process | #9, #10 |

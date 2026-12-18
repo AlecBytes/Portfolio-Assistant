@@ -212,6 +212,10 @@ export function createAssistantEngine(data: unknown, options: EngineOptions = {}
   const { knowledgeBase } = validation;
   const thresholds = { minCoverage, ambiguityRatio, minSimilarity, similarityMargin };
   const entries = new Map(knowledgeBase.entries.map((entry) => [entry.id, entry]));
+  const byCategory = new Map<string, string[]>();
+  for (const { id, category } of knowledgeBase.entries) {
+    byCategory.set(category, [...(byCategory.get(category) ?? []), id]);
+  }
   const lexical = new LexicalRetriever(knowledgeBase);
   const messages = { ...defaultMessages(knowledgeBase), ...options.messages };
   const starters = defaultSuggestions(knowledgeBase);
@@ -241,18 +245,26 @@ export function createAssistantEngine(data: unknown, options: EngineOptions = {}
     }
   }
 
-  /** Searches for one question, optionally with extra text naming the entity "it" refers to. */
+  /**
+   * Searches for one question, optionally with extra text naming the entity "it" refers to.
+   * `unresolvedReference`: the question says "it", but nothing earlier says what it means.
+   */
   async function search(
     question: string,
     traits: QuestionTraits,
     referent?: { lexical: string; semantic: string },
+    unresolvedReference = false,
   ) {
     const analysis = lexical.analyze(referent ? `${question} ${referent.lexical}` : question);
     const exact = analysis.candidates[0]?.exact === true;
     const matches = exact
       ? undefined
       : await semanticMatches(referent ? `${question} ${referent.semantic}` : question);
-    const decision = decide(analysis, matches, traits, thresholds);
+    const decision = decide(analysis, matches, traits, thresholds, {
+      unresolvedReference,
+      categoryOf: (id) => entries.get(id)?.category,
+      entriesIn: (category) => byCategory.get(category) ?? [],
+    });
     return { decision, mode: matches ? 'hybrid' : 'lexical', analysis } as const;
   }
 
@@ -304,11 +316,12 @@ export function createAssistantEngine(data: unknown, options: EngineOptions = {}
 
   async function answerOne(question: string, current: Context): Promise<Single> {
     const traits = traitsOf(question);
-    const usesContext =
-      traits.reference &&
-      current.entityIds.length > 0 &&
-      lexical.analyze(question).entityIds.length === 0;
-    if (!usesContext) return toSingle(await search(question, traits));
+    const namesEntity = lexical.analyze(question).entityIds.length > 0;
+    const usesContext = traits.reference && current.entityIds.length > 0 && !namesEntity;
+    if (!usesContext) {
+      const unresolved = traits.reference && !namesEntity && current.entityIds.length === 0;
+      return toSingle(await search(question, traits, undefined, unresolved));
+    }
 
     const [entityId] = current.entityIds;
     if (current.ambiguous || current.entityIds.length > 1 || entityId === undefined) {

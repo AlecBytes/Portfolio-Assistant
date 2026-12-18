@@ -20,6 +20,7 @@ npx playwright install chromium firefox webkit
 | `npm run test:model`     | Runs the real embedding model in Node; run `npm run build` first          |
 | `npm run test:e2e`       | Runs browser tests in Chromium, Firefox and WebKit against the built demo, the component test pages and a site built from the packed package; run `npm run build` first |
 | `npm run evaluate`       | Runs the retrieval evaluation with the real model and writes [docs/evaluation-results.md](docs/evaluation-results.md); run `npm run build` first |
+| `npm run compare:models` | Compares other embedding models with the current engine ([ADR 0010](docs/decisions/0010-keep-minilm.md)); downloads them from huggingface.co first |
 | `npm run measure:assets` | Prints the size of each part of the built demo, raw and compressed       |
 | `npm run lint`           | Runs ESLint                                                               |
 | `npm run typecheck`      | Type-checks each part of the source with its own allowed globals          |
