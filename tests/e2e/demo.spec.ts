@@ -122,6 +122,7 @@ test('explains no match, clarifies, follows up and clears', async ({ page }) => 
 
 test('floating mode is a dialog that returns focus and keeps the conversation', async ({
   page,
+  browserName,
 }) => {
   await open(page);
   await ask(page, 'Where does Morgan work?');
@@ -139,14 +140,45 @@ test('floating mode is a dialog that returns focus and keeps the conversation', 
   // Switching modes kept the conversation.
   await expect(dialog).toContainText('Northwind Sample Co.');
 
-  // Focus stays in the modal dialog.
-  for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
-  expect(
-    await page.evaluate(() => {
-      const host = document.querySelector('portfolio-assistant');
-      return Boolean(host?.shadowRoot?.activeElement?.closest('dialog'));
-    }),
-  ).toBe(true);
+  // Tab reaches every control in order.
+  await page.getByRole('button', { name: 'Clear conversation' }).focus();
+  const order: string[] = [];
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    const focused = await page.evaluate(() => {
+      const active = document.querySelector('portfolio-assistant')?.shadowRoot?.activeElement;
+      return active?.getAttribute('aria-label') ?? active?.textContent.trim() ?? '';
+    });
+    order.push(focused);
+    if (focused === 'Send') break;
+  }
+  const suggestions = await dialog.locator('.suggestions button').allTextContents();
+  expect(suggestions.length).toBeGreaterThan(0);
+  // Firefox and WebKit, as Playwright runs them, skip links on Tab, as Safari does by default.
+  const link = 'Work history (opens in a new tab)';
+  expect(order.filter((name) => name !== link)).toEqual([
+    'Close',
+    'Conversation',
+    ...suggestions.map((text) => text.trim()),
+    '',
+    'Send',
+  ]);
+  if (browserName === 'chromium') expect(order[2]).toBe(link);
+  await expect(dialog.getByRole('button', { name: 'Send' })).toBeFocused();
+  // Focus never reaches the page behind the modal dialog. Past the last control it may leave for
+  // the browser's own interface, leaving nothing in the page focused; where it comes back in
+  // differs between browsers.
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    expect(
+      await page.evaluate(() => {
+        const host = document.querySelector('portfolio-assistant');
+        const inner = host?.shadowRoot?.activeElement;
+        if (inner) return Boolean(inner.closest('dialog'));
+        return document.activeElement === document.body || document.activeElement === null;
+      }),
+    ).toBe(true);
+  }
 
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

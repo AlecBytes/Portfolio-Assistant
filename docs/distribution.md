@@ -15,4 +15,4 @@ Original code is MIT licensed, confirmed by the owner. Review all dependency/mod
 Prepare 0.1.0-beta.1 candidate, CHANGELOG, packed artifact, release notes, checksums and integration docs. Run [quality gates](testing.md), verify production demo, perform external consumer install, audit package contents, document asset path/CSP/browser compatibility and limitations. GitHub prerelease workflow or manual instructions; publishing is an owner-approved step. Record version pinning and rollback instructions. Link verified demo/releases in README after release.
 
 ## Consumer docs
-Provide install/config examples for plain HTML, React/Next.js (client-only registration), and Angular; document knowledge authoring, CLI, asset setup, supported browsers and local hosting. Exact API and commands are pending implementation. See [integration](integration.md).
+Provide install/config examples for plain HTML, React/Next.js (client-only registration), and Angular; document knowledge authoring, CLI, asset setup, supported browsers ([browser support](performance.md)) and local hosting. Exact API and commands are pending implementation. See [integration](integration.md).

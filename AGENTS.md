@@ -1,6 +1,6 @@
 # Coding agent instructions
 
-Portfolio Assistant is a reusable, browser-only portfolio question-answering library. The package scaffold, knowledge base tools, and the engine with lexical and semantic retrieval, hybrid answers and follow-up context, and the chat Web Component exist; the other MVP features are specified in the docs but not implemented yet.
+Portfolio Assistant is a reusable, browser-only portfolio question-answering library. The package scaffold, knowledge base tools, and the engine with lexical and semantic retrieval, hybrid answers and follow-up context, the chat Web Component, and the evaluation, browser and privacy test suites exist; the other MVP features are specified in the docs but not implemented yet.
 
 ## Read only what you need
 Read [product goals](docs/product.md) and the relevant GitHub issue first. Use [documentation index](docs/README.md) to select feature-specific files. Read architecture only for cross-cutting changes. Do not load every document by default.
@@ -13,7 +13,7 @@ Read [product goals](docs/product.md) and the relevant GitHub issue first. Use [
 | Embeddings, workers, model assets | [Semantic search](docs/semantic-search.md), [Privacy](docs/privacy-security.md) |
 | Chat UI and accessibility | [Chat interface](docs/chat-interface.md) |
 | Privacy/security changes | [Privacy](docs/privacy-security.md) |
-| Testing and benchmarking | [Quality](docs/testing.md) |
+| Testing and benchmarking | [Quality](docs/testing.md), [Evaluation](docs/evaluation.md), [Performance](docs/performance.md) |
 | Packaging, demo, hosting | [Distribution](docs/distribution.md), [Development](docs/development.md) |
 | Website integration | [Integration](docs/integration.md), [Distribution](docs/distribution.md) |
 

@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "profile": { "displayName": "Casey Example", "locale": "en" },
+  "suggestedQuestions": [
+    "Where does Casey work?",
+    "What open source projects has Casey built?",
+    "How can I contact Casey?"
+  ],
+  "entries": [
+    {
+      "id": "experience-bluefin",
+      "title": "Senior backend engineer at Bluefin Sample Labs",
+      "answer": "Casey has been a senior backend engineer at Bluefin Sample Labs since 2022, designing payment APIs in Go with PostgreSQL, deployed on AWS.",
+      "category": "experience",
+      "entityIds": ["bluefin-sample-labs"],
+      "aliases": ["Where does Casey work?", "What is Casey's current job?"],
+      "keywords": ["payments", "backend", "APIs", "Go", "PostgreSQL", "AWS"],
+      "sources": [{ "label": "Work history", "url": "https://example.com/casey/experience" }],
+      "relatedIds": ["skills-programming", "award-hackathon"]
+    },
+    {
+      "id": "experience-harbor",
+      "title": "Software engineer at Harbor Example Bank",
+      "answer": "From 2018 to 2022 Casey was a software engineer at Harbor Example Bank, maintaining Java and Spring Boot services for loan applications backed by an Oracle database.",
+      "category": "experience",
+      "entityIds": ["harbor-example-bank"],
+      "aliases": ["What did Casey do at Harbor Example Bank?", "What was Casey's previous job?"],
+      "keywords": ["bank", "loans", "Java", "Spring Boot", "Oracle"],
+      "sources": [{ "label": "Work history", "url": "https://example.com/casey/experience" }],
+      "relatedIds": ["experience-bluefin"]
+    },
+    {
+      "id": "experience-internship",
+      "title": "Data engineering intern at Meadow Analytics",
+      "answer": "In the summer of 2017 Casey was a data engineering intern at Meadow Analytics, writing Python scripts that loaded sales data into a reporting warehouse.",
+      "category": "experience",
+      "entityIds": ["meadow-analytics"],
+      "aliases": ["Did Casey do an internship?"],
+      "keywords": ["internship", "intern", "data engineering", "Python", "ETL"],
+      "sources": [{ "label": "Work history", "url": "https://example.com/casey/experience" }]
+    },
+    {
+      "id": "education-degree",
+      "title": "Mathematics degree",
+      "answer": "Casey graduated from Lakeside Demo University in 2018 with a bachelor's degree in mathematics and a minor in computer science.",
+      "category": "education",
+      "entityIds": ["lakeside-demo-university"],
+      "aliases": ["What did Casey study?", "Where did Casey go to university?"],
+      "keywords": ["education", "degree", "university", "mathematics", "computer science"],
+      "sources": [{ "label": "Education", "url": "https://example.com/casey/education" }]
+    },
+    {
+      "id": "education-certification",
+      "title": "AWS certification",
+      "answer": "Casey holds the AWS Certified Solutions Architect – Associate certification, earned in 2023.",
+      "category": "education",
+      "aliases": ["Does Casey have any certifications?"],
+      "keywords": ["certification", "certified", "AWS", "solutions architect"],
+      "sources": [{ "label": "Certifications", "url": "https://example.com/casey/education" }]
+    },
+    {
+      "id": "skills-programming",
+      "title": "Programming languages",
+      "answer": "Casey writes Go, Java and Python professionally, and uses Rust for personal projects.",
+      "category": "skills",
+      "aliases": [
+        "What programming languages does Casey know?",
+        "What languages does Casey code in?"
+      ],
+      "keywords": ["programming", "Go", "Java", "Python", "Rust", "coding"],
+      "sources": [{ "label": "Skills", "url": "https://example.com/casey/skills" }],
+      "relatedIds": ["skills-data", "skills-cloud"]
+    },
+    {
+      "id": "skills-data",
+      "title": "Databases and messaging",
+      "answer": "Casey has worked with PostgreSQL, Oracle and Redis, and uses Kafka for event streaming between services.",
+      "category": "skills",
+      "aliases": ["What databases has Casey used?"],
+      "keywords": ["databases", "SQL", "PostgreSQL", "Oracle", "Redis", "Kafka", "event streaming"],
+      "sources": [{ "label": "Skills", "url": "https://example.com/casey/skills" }]
+    },
+    {
+      "id": "skills-cloud",
+      "title": "Cloud and infrastructure",
+      "answer": "Casey deploys services on AWS using Lambda and ECS, describes infrastructure with Terraform and packages applications with Docker.",
+      "category": "skills",
+      "aliases": ["What cloud platforms does Casey use?", "Does Casey know DevOps?"],
+      "keywords": [
+        "cloud",
+        "infrastructure",
+        "AWS",
+        "Lambda",
+        "ECS",
+        "Terraform",
+        "Docker",
+        "DevOps"
+      ],
+      "sources": [{ "label": "Skills", "url": "https://example.com/casey/skills" }]
+    },
+    {
+      "id": "skills-frontend",
+      "title": "Frontend work",
+      "answer": "Casey focuses on backend work, but has built internal dashboards with React and TypeScript.",
+      "category": "skills",
+      "aliases": ["Does Casey do frontend development?"],
+      "keywords": ["frontend", "React", "TypeScript", "dashboards", "UI"],
+      "sources": [{ "label": "Skills", "url": "https://example.com/casey/skills" }]
+    },
+    {
+      "id": "spoken-languages",
+      "title": "Spoken languages",
+      "answer": "Casey speaks English natively and is conversational in Spanish.",
+      "category": "about",
+      "aliases": ["What languages does Casey speak?"],
+      "keywords": ["spoken", "speak", "English", "Spanish", "fluent"],
+      "sources": [{ "label": "About Casey", "url": "https://example.com/casey/about" }]
+    },
+    {
+      "id": "project-ledgerline",
+      "title": "Ledgerline",
+      "answer": "Ledgerline is an open source Go library by Casey for double-entry bookkeeping. Version 1.0 was released in 2024 under the MIT license.",
+      "category": "projects",
+      "entityIds": ["ledgerline"],
+      "aliases": ["What is Ledgerline?", "Is Ledgerline open source?"],
+      "keywords": ["open source", "library", "Go", "accounting", "bookkeeping", "MIT"],
+      "sources": [
+        { "label": "Ledgerline repository", "url": "https://example.com/casey/ledgerline" }
+      ],
+      "relatedIds": ["project-tidepool"]
+    },
+    {
+      "id": "project-tidepool",
+      "title": "Tidepool",
+      "answer": "Tidepool is a command-line tool Casey is writing in Rust to show tide tables for coastal hikes. It is in development and has not been released.",
+      "category": "projects",
+      "entityIds": ["tidepool"],
+      "aliases": ["What is Tidepool?", "Is Tidepool released?"],
+      "keywords": ["command line", "CLI", "Rust", "tides", "hiking"],
+      "sources": [{ "label": "Tidepool notes", "url": "https://example.com/casey/tidepool" }],
+      "relatedIds": ["project-ledgerline"]
+    },
+    {
+      "id": "project-recipe-box",
+      "title": "Recipe Box",
+      "answer": "Recipe Box was a web app Casey built with Python and Flask for sharing family recipes. It was retired in 2020 and the code is archived.",
+      "category": "projects",
+      "entityIds": ["recipe-box"],
+      "aliases": ["What is Recipe Box?"],
+      "keywords": ["web app", "Python", "Flask", "recipes", "archived"],
+      "sources": [{ "label": "Recipe Box archive", "url": "https://example.com/casey/recipe-box" }]
+    },
+    {
+      "id": "talk-meetup",
+      "title": "Talk on idempotent payment APIs",
+      "answer": "In 2023 Casey gave a talk at the Northside Dev Meetup called \"Retry safely: idempotent payment APIs\".",
+      "category": "speaking",
+      "entityIds": ["northside-dev-meetup"],
+      "aliases": ["Has Casey given any talks?", "Does Casey speak at conferences?"],
+      "keywords": ["talk", "presentation", "meetup", "idempotency", "payments"],
+      "sources": [{ "label": "Talk slides", "url": "https://example.com/casey/talks" }]
+    },
+    {
+      "id": "writing-blog",
+      "title": "Engineering blog",
+      "answer": "Casey writes a monthly blog about backend reliability, covering topics such as retries, timeouts and on-call practices.",
+      "category": "writing",
+      "aliases": ["Does Casey have a blog?", "Where can I read Casey's articles?"],
+      "keywords": ["blog", "writing", "articles", "reliability", "posts"],
+      "sources": [{ "label": "Blog", "url": "https://example.com/casey/blog" }]
+    },
+    {
+      "id": "award-hackathon",
+      "title": "Hackathon win",
+      "answer": "Casey's team won the 2023 Bluefin Sample Labs internal hackathon with a prototype that flags unusual payment activity.",
+      "category": "awards",
+      "entityIds": ["bluefin-sample-labs"],
+      "aliases": ["Has Casey won any awards?"],
+      "keywords": ["award", "hackathon", "won", "prototype", "fraud"],
+      "sources": [{ "label": "Awards", "url": "https://example.com/casey/awards" }]
+    },
+    {
+      "id": "volunteering",
+      "title": "Mentoring volunteer",
+      "answer": "Casey volunteers on weekends as a mentor at Code Club Sample, teaching teenagers to program in Python.",
+      "category": "volunteering",
+      "entityIds": ["code-club-sample"],
+      "aliases": ["Does Casey volunteer?"],
+      "keywords": ["volunteer", "mentor", "mentoring", "teaching", "teenagers"],
+      "sources": [{ "label": "Volunteering", "url": "https://example.com/casey/about" }]
+    },
+    {
+      "id": "work-preferences",
+      "title": "Work preferences",
+      "answer": "Casey is open to remote or hybrid backend engineering roles.",
+      "category": "availability",
+      "aliases": ["Is Casey looking for a job?", "Is Casey open to remote work?"],
+      "keywords": ["hiring", "remote", "hybrid", "open to work", "roles"],
+      "sources": [{ "label": "Contact", "url": "https://example.com/casey/contact" }],
+      "relatedIds": ["contact"]
+    },
+    {
+      "id": "contact",
+      "title": "Contact Casey",
+      "answer": "The best way to reach Casey is the contact form on the website.",
+      "category": "contact",
+      "aliases": ["How can I contact Casey?", "How do I get in touch with Casey?"],
+      "keywords": ["contact", "email", "message", "reach"],
+      "sources": [{ "label": "Contact form", "url": "https://example.com/casey/contact" }]
+    }
+  ]
+}

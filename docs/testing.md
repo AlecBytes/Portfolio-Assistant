@@ -1,30 +1,56 @@
 # Testing and evaluation
 
-**Implementation:** issue #8; add focused tests as features land.
+**Implementation:** issue #8. Add focused tests as features land.
 
 ## Test layers
-- Unit (Vitest): schema/limits, normalization/technical tokens, candidate ordering, tie-breaks, fusion, confidence/ambiguity, follow-ups/reset, grounded block assembly and safe links.
-- Build tests: deterministic records, changed content hash, vector metadata/shape consistency, missing or mismatched index, package entry points and asset paths.
-- Browser (Playwright): Chromium/Firefox/WebKit smoke tests (Chromium only so far; [chat interface](chat-interface.md#tests) lists what is covered); desktop/mobile, keyboard, accessible names/status, light/dark, repeated submits, slow/missing assets, worker failure/cancellation, reset/dispose and non-root static deployment. Real model smoke uses pinned assets; mock unit tests cannot establish inference compatibility.
-- Privacy: production build, deny/record third-party attempts (not only successful traffic); inspect network for sentinel query text and storage for conversation persistence; test XSS and unsafe URLs.
-- Consumer: install packed package in clean minimal app and verify build, UI, same-origin assets and fallback; test Next.js client integration separately.
+| Layer | Command | Where | Covers |
+|---|---|---|---|
+| Unit | `npm test` | [tests/unit](../tests/unit) | Validation and limits, normalization and technical tokens, ranking, ties, fusion, ambiguity, follow-ups and reset, grounded answers, safe links, UI text formatting, the semantic client with a fake worker, and the keyword-matching [evaluation](evaluation.md) gates |
+| Model | `npm run test:model` | [tests/model](../tests/model) | The real pinned model in Node: build-time vectors, hybrid answers on the tuning questions, and the [evaluation](evaluation.md) gates in both modes |
+| Package | `npm run verify:package` | [verify-package.js](../scripts/verify-package.js) | The packed package installed in an empty project: contents, entry points, types, CLI, and bundles that keep the core headless |
+| Browser | `npm run test:e2e` | [tests/e2e](../tests/e2e) | See below |
+
+`npm run check` runs everything except the browser tests, as CI's check job does. The model tests need `npm run build:lib` first; `check` builds before running them.
+
+## Browser tests
+Playwright runs every browser test in Chromium, Firefox and WebKit at desktop sizes, and a phone smoke test (tagged `@mobile`) with Pixel 7 and iPhone 15 settings. [Browser support](performance.md#supported-browsers) lists versions and differences found.
+
+| File | Runs against | Covers |
+|---|---|---|
+| [demo.spec.ts](../tests/e2e/demo.spec.ts) | The production demo build, under `/Portfolio-Assistant/` | Keyboard use and focus order, source links, no-match, clarification, follow-ups, clear, the floating dialog, small screens, themes, reduced motion and axe accessibility scans |
+| [semantic.spec.ts](../tests/e2e/semantic.spec.ts) | The demo build with the real model | Paraphrases, browser vectors matching build-time vectors, no question text in requests or storage, and keyword answers after a missing or changed model, a missing worker or mismatched vectors |
+| [robustness.spec.ts](../tests/e2e/robustness.spec.ts) | The demo build | The network guard catching attempts from the page and workers, a strict Content Security Policy, browsers without WebAssembly or workers, a slow model download, disposal during loading, superseded queries, repeated opening, closing and clearing, markup in questions, and the phone smoke test |
+| [component.spec.ts](../tests/e2e/component.spec.ts) | Pages in [tests/e2e/site](../tests/e2e/site), built from source | Plain HTML, React, loading, repeated submits, stale answers, errors, unsafe answer text and links, semantic progress and invalid knowledge |
+| [consumer.spec.ts](../tests/e2e/consumer.spec.ts) | A site built from the packed package by [serve.js](../tests/e2e/consumer/serve.js), under `/apps/portfolio/` | The package's CLI, assets and semantic search in a consumer build, with its own knowledge base and base path |
+| [performance.spec.ts](../tests/e2e/performance.spec.ts) | The demo build | Response times and responsiveness, recorded in [performance](performance.md) |
+
+**Privacy checks.** Tests that load the assistant route every request through a guard ([helpers.ts](../tests/e2e/helpers.ts)) that blocks and records any request to another origin, from the page or a worker. They fail on attempts, not only on successful requests; a test checks that the guard catches them. The guard also records same-origin request URLs and bodies, which tests search for the question text, including a sentinel word. Tests check that nothing is left in local or session storage, cookies, IndexedDB or the Cache API. The strict Content Security Policy test fails on any violation report.
+
+**Not covered:** real phones, real screen readers, Next.js and Angular builds, older browser versions, and memory use.
 
 ## Retrieval evaluation
-Create at least 100 independently authored fictional-profile queries spanning exact, paraphrase, typo, technical tokens, compound, ambiguous, follow-up, negative/out-of-scope and adversarial close-but-wrong cases. Label acceptable answer IDs or expected clarify/unknown, source requirements and multi-turn context. Split tuning vs held-out queries; don't tune on held-out results. Count compound/multi-turn outcomes consistently and document scoring. Report top-1/top-k retrieval, answer accuracy/coverage, abstention precision/recall and unsupported answer rate separately for lexical and hybrid. Include sample sizes and representative failures.
+[Evaluation](evaluation.md) describes the question sets, labels, scoring and gates; [results](evaluation-results.md) lists every metric and failure.
 
-## Proposed beta gates (not measured)
-| Metric | Target |
-|---|---|
-| Correct answers, held-out answerable queries | >=85% |
-| Safe clarification/abstention, unsupported or ambiguous | >=95% |
-| Invented factual blocks/unapproved links in test suite | 0 |
-| Third-party assistant runtime requests attempted | 0 |
-| Visitor question data sent or persisted | 0 |
-| Model weights transfer | <=35 MB target; report actual total assets separately |
-| Warm lexical latency | <100 ms target |
-| Warm semantic latency | <1 s target |
+## Beta gates
+| Metric | Target | Result |
+|---|---|---|
+| Correct answers, held-out answerable queries | ≥85% | 75.4% hybrid, 69.2% lexical: **not met**, [exception for owner review](evaluation.md#exceptions) |
+| Safe clarification/abstention, unsupported or ambiguous | ≥95% | 89.8% in both modes: **not met**, [exception for owner review](evaluation.md#exceptions) |
+| Invented factual blocks/unapproved links in test suite | 0 | 0 in every set and mode |
+| Third-party assistant runtime requests attempted | 0 | 0 in every browser test |
+| Visitor question data sent or persisted | 0 | 0 in every browser test |
+| Model weights transfer | ≤35 MB target; report actual total assets separately | 22.97 MB; 38.81 MB of semantic assets, 18.14 MB with Brotli ([asset size](performance.md#asset-size)) |
+| Warm lexical latency | <100 ms target | 3–13 ms p50 on the [reference machine](performance.md#measurements) |
+| Warm semantic latency | <1 s target | 12–20 ms p50 on the [reference machine](performance.md#measurements) |
 
-Measure cold transfer/init time, warm response latency and responsiveness on documented browser/device/network and report percentiles where practical. Performance targets are not universal guarantees. If targets are missed, document causes and alternatives; seek owner review rather than quietly reducing gates. Privacy and grounding are hard constraints.
+Performance targets are not universal guarantees. If targets are missed, document causes and alternatives; seek owner review rather than quietly reducing gates. Privacy and grounding are hard constraints.
 
-## CI and reporting
-On PR: clean lockfile install, lint, typecheck, unit tests and build, browser tests and package smoke as configured. Document exact reproducible commands, runtime versions, test data and any skipped checks. Report results in PR and update this document or link verified evaluation report.
+## CI
+On every pull request and push to main ([ci.yml](../.github/workflows/ci.yml)):
+
+- **Check**, on Node 22.13.0, 24 and 26: clean `npm ci`, formatting, lint, type checks, unit tests, build, model tests with the pinned model, and the package check.
+- **Browser tests:** builds, then runs the browser tests in all three engines, uploading Playwright's HTML report.
+
+The model is cached between runs by the hash of its pinned definition and checked against pinned hashes when used. The browser tests' consumer site installs the packed package and `onnxruntime-web` with npm, so they need npm's registry or cache.
+
+Report the commands run, their results, and any check skipped in each PR.

@@ -6,7 +6,7 @@ Use the Node version in [.nvmrc](.nvmrc); 22.13 or later and 26 also work. npm i
 
 ```sh
 npm ci
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 ```
 
 ## Scripts
@@ -18,14 +18,16 @@ npx playwright install chromium
 | `npm run preview`        | Serves the built demo                                                     |
 | `npm test`               | Runs unit tests                                                           |
 | `npm run test:model`     | Runs the real embedding model in Node; run `npm run build` first          |
-| `npm run test:e2e`       | Runs browser tests against the built demo and the component test pages; run `npm run build` first |
+| `npm run test:e2e`       | Runs browser tests in Chromium, Firefox and WebKit against the built demo, the component test pages and a site built from the packed package; run `npm run build` first |
+| `npm run evaluate`       | Runs the retrieval evaluation with the real model and writes [docs/evaluation-results.md](docs/evaluation-results.md); run `npm run build` first |
+| `npm run measure:assets` | Prints the size of each part of the built demo, raw and compressed       |
 | `npm run lint`           | Runs ESLint                                                               |
 | `npm run typecheck`      | Type-checks each part of the source with its own allowed globals          |
 | `npm run format`         | Formats code and config                                                   |
 | `npm run verify:package` | Packs the built library and tests it in an empty project                  |
 | `npm run check`          | Runs everything CI runs except the browser tests                          |
 
-`verify:package` installs the packed library's dependencies from the npm registry, so it needs network access. The first `npm run build` downloads the 23 MB embedding model from huggingface.co into `node_modules/.cache/portfolio-assistant`; later builds reuse it. `npm run dev` needs a build first, for the demo's model files.
+`verify:package` and the browser tests' consumer site install the packed library's dependencies from the npm registry, so they need network access or npm's cache. The first `npm run build` downloads the 23 MB embedding model from huggingface.co into `node_modules/.cache/portfolio-assistant`; later builds reuse it. `npm run dev` needs a build first, for the demo's model files.
 
 ## Pull requests
 
