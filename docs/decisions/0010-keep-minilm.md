@@ -1,6 +1,6 @@
 # ADR 0010: Keep all-MiniLM-L6-v2 after comparing small embedding models
 
-Status: Proposed, pending owner approval. No code change.
+Status: Accepted by the owner on 2026-12-18. No code change.
 
 ## Context
 Issue #8 asks whether other retrieval strategies or smaller embedding models could improve accuracy without much larger assets or latency. Most hybrid misses on the first held-out set were paraphrases where semantic search was not decisive.

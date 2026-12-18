@@ -1,6 +1,6 @@
 # ADR 0009: Offer a choice when the evidence points to several entries
 
-Status: Proposed, pending owner approval. Implemented on branch `issue-8-retrieval-improvements`. Amends [ADR 0006](0006-lexical-first-hybrid-answers.md): semantic similarity may now turn a lexical answer into a choice, never into a different answer.
+Status: Accepted by the owner on 2026-12-18. Implemented in #18 (issue #8). Amends [ADR 0006](0006-lexical-first-hybrid-answers.md): semantic similarity may now turn a lexical answer into a choice, never into a different answer.
 
 ## Context
 On the first held-out set, 5 of 8 ambiguous questions were answered with one entry, and one answerable question got the wrong entry ([evaluation](../evaluation.md#history)). The causes:

@@ -60,7 +60,7 @@ Each question starts a new conversation; `before` questions are asked first in t
 | Unsupported questions answered | 0 of 40 | 0 of 40 |
 | Text or links not from an approved entry | 0 | 0 |
 
-These overstate accuracy on new content, because the rules were designed from these failures. Most remaining misses are paraphrases that share no meaningful word with the entry, such as "Is Casey available for hire?"; [ADR 0011](decisions/0011-portfolio-vocabulary.md) proposes a way to address them. Comparing small embedding models did not help ([ADR 0010](decisions/0010-keep-minilm.md)).
+These overstate accuracy on new content, because the rules were designed from these failures. Most remaining misses are paraphrases that share no meaningful word with the entry, such as "Is Casey available for hire?"; [ADR 0011](decisions/0011-portfolio-vocabulary.md) addresses them, to be built in #19 before the held-out set is written. Comparing small embedding models did not help ([ADR 0010](decisions/0010-keep-minilm.md)).
 
 ## History
 | Date | Engine | Set | Lexical correct / not answered | Hybrid correct / not answered |

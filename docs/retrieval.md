@@ -100,7 +100,7 @@ Questions with these features are still answered when the lexical gate passes, b
 **Calibration.** Measured with the real model on the sample, cosine similarities of true paraphrases (0.41–0.91) and of unsupported questions (0.59–0.97) overlap, so no similarity threshold alone separates them. The lead over the next entry separates them better: 0.11–0.29 for the paraphrases semantic search answers, and usually under 0.1 for unsupported questions ("Does Morgan know Python?" 0.07, "Where does Morgan live?" 0.08). The exceptions, such as "Does Morgan know C++?" (0.15) and "Did Morgan study physics?" (0.26), are caught by the features above. [hybrid-tuning.json](../tests/evaluation/hybrid-tuning.json) holds 47 labeled questions, including follow-ups and compound questions; `npm run test:model` runs them and the lexical baseline with the real model. In hybrid mode, every lexical baseline question gets the same result as in lexical mode, and the three `needs-semantic` paraphrases are answered.
 
 ## Offering a choice
-[ADR 0009](decisions/0009-offer-a-choice.md) (proposed) explains these rules.
+[ADR 0009](decisions/0009-offer-a-choice.md) explains these rules.
 
 | Situation | Example | Result |
 |---|---|---|
