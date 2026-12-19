@@ -7,8 +7,8 @@ import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 const dist = join(import.meta.dirname, '..', 'examples', 'demo', 'dist');
 const groups = [
   ['Page script (engine, chat component, semantic client)', /^assets\/.*\.js$/],
-  ['Knowledge and manifest', /^assistant\/(knowledge|manifest)\.json$/],
-  ['Semantic vectors and index', /^assistant\/semantic\//],
+  ['Knowledge and manifest', /^[a-f0-9]{16}\/assistant\/(knowledge|manifest)\.json$/],
+  ['Semantic vectors and index', /^[a-f0-9]{16}\/assistant\/semantic\//],
   ['Worker', /semantic-worker\.js$/],
   ['Tokenizer', /tokenizer.*\.json$/],
   ['WebAssembly runtime', /\.wasm$/],

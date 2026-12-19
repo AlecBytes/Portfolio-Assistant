@@ -22,7 +22,7 @@ A single package with distinct ESM entry points. Strict TypeScript, Vite, ESLint
 The knowledge base commands are described in [Knowledge base](knowledge-base.md#build-cli), and model preparation in [Semantic search](semantic-search.md#build-pipeline). Do not advertise commands before they are verified.
 
 ## Change workflow
-Read relevant docs and issue; use a focused branch and PR, reference acceptance criteria, add regression tests and update affected documentation. Run checks before review. Maintain stable public contracts, version schema changes and document migration. Avoid unrelated refactors or dependencies. Keep demo content fictional. Do not publish/merge/production-deploy without approval. Demo auto-deploy after merge is planned.
+Read relevant docs and issue; use a focused branch and PR, reference acceptance criteria, add regression tests and update affected documentation. Run checks before review. Maintain stable public contracts, version schema changes and document migration. Avoid unrelated refactors or dependencies. Keep demo content fictional. Do not publish/merge/production-deploy without approval. Merging to main triggers [demo deployment](distribution.md#demo) after checks.
 
 ## CI
 PR checks use lockfile and pinned toolchain, least-privilege permissions, deterministic builds and test reports. Model assets from verified pinned sources may be prepared/cached in build jobs by hash; never silently update revisions. Main branch demo deployment only after checks. No secrets needed for inference. Release credentials only if explicitly authorized.

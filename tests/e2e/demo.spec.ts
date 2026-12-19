@@ -54,6 +54,27 @@ test('renders the element using only same-origin requests', async ({ page, baseU
   expect(errors).toEqual([]);
 });
 
+test('the install example follows the preview and can be copied', async ({ page }) => {
+  await open(page);
+  const example = page.locator('#example');
+  await expect(example).toContainText('mode="inline" theme="system"');
+  await setMode(page, 'Floating button');
+  await page.getByRole('radio', { name: 'Dark' }).check();
+  await expect(example).toContainText('mode="floating" theme="dark"');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: (text: string) => {
+          document.body.dataset.copied = text;
+        },
+      },
+    });
+  });
+  await page.getByRole('button', { name: 'Copy example' }).click();
+  await expect(page.getByRole('button', { name: 'Copied!' })).toBeVisible();
+  expect(await page.evaluate(() => document.body.dataset.copied)).toBe(await example.textContent());
+});
+
 test('answers by keyboard with safe source links, without moving the page', async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => {

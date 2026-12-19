@@ -3,47 +3,125 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Portfolio Assistant demo</title>
+    <title>Portfolio Assistant · Interactive demo</title>
     <link rel="icon" href="data:," />
-    <style>
-      :root {
-        color-scheme: light dark;
-        font-family: system-ui, sans-serif;
-      }
-      body {
-        max-width: 44rem;
-        margin: 0 auto;
-        padding: 1rem;
-      }
-      fieldset {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem 1.5rem;
-        margin-block: 1rem;
-      }
-    </style>
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
+    <header>
+      <strong
+        ><svg aria-hidden="true" viewBox="0 0 32 32">
+          <path
+            fill="currentColor"
+            d="M1 8Q1 2 7 2H25Q31 2 31 8V19Q31 25 25 25H14L5 31V25Q1 24 1 19Z"
+          />
+          <path stroke="white" stroke-width="2.5" d="M8 11H24M8 17H19" /></svg
+        >Portfolio Assistant</strong
+      >
+      <a href="https://github.com/AlecBytes/Portfolio-Assistant">GitHub ↗</a>
+    </header>
     <main>
-      <h1>Portfolio Assistant demo</h1>
-      <p>
-        Morgan Example is a fictional person. The assistant answers only with approved text from a
-        knowledge base, searched in your browser. Nothing you type leaves this page.
-      </p>
-      <form id="appearance">
-        <fieldset>
-          <legend>Layout</legend>
-          <label><input type="radio" name="mode" value="inline" checked /> Inline</label>
-          <label><input type="radio" name="mode" value="floating" /> Floating button</label>
-        </fieldset>
-        <fieldset>
-          <legend>Theme</legend>
-          <label><input type="radio" name="theme" value="system" checked /> System</label>
-          <label><input type="radio" name="theme" value="light" /> Light</label>
-          <label><input type="radio" name="theme" value="dark" /> Dark</label>
-        </fieldset>
-      </form>
-      <portfolio-assistant heading="Ask about Morgan Example"></portfolio-assistant>
+      <div class="demo">
+        <div>
+          <span class="label">Interactive demo</span>
+          <h1>
+            Meet Morgan<br />
+            Example<span>.</span>
+          </h1>
+          <p>
+            Morgan is a fictional software engineer. Ask about their work, education or side
+            projects. Try “What is Trail Log?” followed by “Is it released?”
+          </p>
+          <form id="appearance">
+            <fieldset>
+              <legend>Layout</legend>
+              <label><input type="radio" name="mode" value="inline" checked /> Inline</label>
+              <label><input type="radio" name="mode" value="floating" /> Floating button</label>
+            </fieldset>
+            <fieldset>
+              <legend>Theme</legend>
+              <label><input type="radio" name="theme" value="system" checked /> System</label>
+              <label><input type="radio" name="theme" value="light" /> Light</label>
+              <label><input type="radio" name="theme" value="dark" /> Dark</label>
+            </fieldset>
+          </form>
+        </div>
+        <div class="preview">
+          <div class="hint">
+            <svg aria-hidden="true" viewBox="0 0 360 135">
+              <circle fill="#eea453" cx="230" cy="48" r="35" />
+              <path fill="#8cbbae" d="M0 118L86 38 118 60 166 14 290 123Z" />
+              <path fill="#488476" d="M40 124L121 73 170 92 263 44 360 117V135H40Z" />
+              <path fill="#145446" d="M0 90Q50 68 170 105T360 85V135H0Z" />
+              <path
+                stroke="#fff9df"
+                stroke-width="3"
+                fill="none"
+                stroke-dasharray="6 5"
+                d="M90 135Q96 118 156 116T191 94Q170 90 261 53"
+              />
+            </svg>
+            <p>Open the chat button at the bottom right to keep exploring Morgan’s portfolio.</p>
+          </div>
+          <portfolio-assistant heading="Ask about Morgan Example"></portfolio-assistant>
+        </div>
+      </div>
+      <section>
+        <h2>How it works</h2>
+        <div class="notes">
+          <div>
+            <h3>Keyword search first</h3>
+            <p>
+              Lexical search matches words immediately. It keeps working if the model can’t load.
+            </p>
+          </div>
+          <div>
+            <h3>Meaning after download</h3>
+            <p>
+              Opening the chat or focusing the question box loads about 39 MB before compression
+              from this site. Semantic search then helps match paraphrases.
+            </p>
+          </div>
+          <div>
+            <h3>Private by design</h3>
+            <p>
+              Questions stay in this tab. No account, API key or tracking. Answers use approved
+              passages only. The assistant can ask for clarification or decline to answer. Source
+              links are fictional examples.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2>Use it on your site</h2>
+        <p>
+          Build a local package from the
+          <a href="https://github.com/AlecBytes/Portfolio-Assistant">repository</a> with Node 24.
+          This preview hasn’t been published to npm.
+        </p>
+        <pre tabindex="0"><code>npm ci
+npm run build
+npm pack</code></pre>
+        <p>
+          Copy the tarball and
+          <a
+            href="https://github.com/AlecBytes/Portfolio-Assistant/blob/main/examples/demo/knowledge-base.json"
+            >sample knowledge-base.json</a
+          >
+          to your Vite project. Run these commands there, adjusting the filename if needed.
+        </p>
+        <pre
+          tabindex="0"
+        ><code>npm install ./alecbytes-portfolio-assistant-0.0.0.tgz onnxruntime-web@1.31.1
+npx portfolio-assistant prepare-model --out public/assistant/model
+npx portfolio-assistant compile knowledge-base.json --semantic public/assistant/model --out public/assistant</code></pre>
+        <p>
+          Paste this into the body of your Vite index.html. The example follows your layout and
+          theme choices above.
+        </p>
+        <button id="copy" type="button">Copy example</button>
+        <pre tabindex="0"><code id="example"></code></pre>
+      </section>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>

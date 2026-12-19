@@ -1,5 +1,7 @@
 # Portfolio Assistant
 
+**[Try the interactive demo locally](#try-the-demo)** · [GitHub Pages setup](docs/distribution.md#demo)
+
 A planned open-source, browser-only portfolio and résumé assistant. Visitors will be able to ask natural-language questions about a developer's professional background and receive answers grounded in owner-approved public content, without external inference APIs, API keys, or a chatbot backend.
 
 **Status:** Early development. You can compile a knowledge base and answer questions from it with keyword search and, when the model has loaded, semantic search in the browser, including follow-up and compound questions, through a chat component or your own interface. The goals below describe the intended beta, not shipped features.
@@ -29,12 +31,12 @@ Needs Node 24 (see [.nvmrc](.nvmrc)).
 ```sh
 npm ci
 npm run build
-npm run dev
+npm run preview
 ```
 
 The first build downloads the 23 MB embedding model once.
 
-The demo shows the chat component, inline or as a floating button, in light or dark theme.
+Open [the preview](http://localhost:4173/Portfolio-Assistant/) or use the address printed by Vite. Ask “What is Trail Log?” and then “Is it released?” Switch between inline and floating layouts, choose a theme and copy the matching Vite example. Use `npm run dev` after the build for live reload.
 
 ## Knowledge base
 
