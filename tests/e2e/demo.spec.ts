@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { ask, questionBox, replies, settleAnimations } from './helpers.js';
@@ -54,25 +55,31 @@ test('renders the element using only same-origin requests', async ({ page, baseU
   expect(errors).toEqual([]);
 });
 
-test('the install example follows the preview and can be copied', async ({ page }) => {
+test('supporting sections follow the chat and link to the repository', async ({ page }) => {
   await open(page);
-  const example = page.locator('#example');
-  await expect(example).toContainText('mode="inline" theme="system"');
-  await setMode(page, 'Floating button');
-  await page.getByRole('radio', { name: 'Dark' }).check();
-  await expect(example).toContainText('mode="floating" theme="dark"');
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: {
-        writeText: (text: string) => {
-          document.body.dataset.copied = text;
-        },
-      },
-    });
-  });
-  await page.getByRole('button', { name: 'Copy example' }).click();
-  await expect(page.getByRole('button', { name: 'Copied!' })).toBeVisible();
-  expect(await page.evaluate(() => document.body.dataset.copied)).toBe(await example.textContent());
+  await expect(page.locator('main > :first-child').locator('portfolio-assistant')).toBeVisible();
+  await expect(page.locator('main > section > h2')).toHaveText([
+    'How it works',
+    'Underlying technology',
+    'Use it on your site',
+  ]);
+
+  // The targets are checked without leaving the page.
+  const repository = 'https://github.com/AlecBytes/Portfolio-Assistant';
+  await expect(page.getByRole('link', { name: 'View source code' })).toHaveAttribute(
+    'href',
+    repository,
+  );
+  await expect(page.getByRole('link', { name: 'View installation instructions' })).toHaveAttribute(
+    'href',
+    `${repository}/blob/main/docs/integration.md#install-on-a-vite-site`,
+  );
+  const guide = readFileSync(new URL('../../docs/integration.md', import.meta.url), 'utf8');
+  expect(guide).toMatch(/^## Install on a Vite site\r?$/m);
+
+  // Setup code belongs in that guide, not on the page.
+  await expect(page.locator('main').locator('pre, code')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /copy/i })).toHaveCount(0);
 });
 
 test('answers by keyboard with safe source links, without moving the page', async ({ page }) => {
@@ -221,6 +228,10 @@ test.describe('small screens', () => {
     await ask(page, 'What is Task Organizer built with?');
     const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
     expect(await pageWidth()).toBeLessThanOrEqual(360);
+    for (const section of await page.locator('main section').all()) {
+      const overflow = await section.evaluate((node) => node.scrollWidth - node.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    }
     const region = await page
       .getByRole('region', { name: 'Ask about Morgan Example' })
       .boundingBox();

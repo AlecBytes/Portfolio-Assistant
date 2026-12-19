@@ -10,6 +10,65 @@
 
 A consumer never needs inference keys or service accounts.
 
+## Install on a Vite site
+This walkthrough adds the assistant to an existing [Vite](https://vite.dev) site, with semantic search. The package is not on the npm registry yet, so you build it from this repository. You need Git and Node 24.
+
+1. Build the package:
+
+   ```sh
+   git clone https://github.com/AlecBytes/Portfolio-Assistant.git
+   cd Portfolio-Assistant
+   npm ci
+   npm run build:lib
+   npm pack
+   ```
+
+   This creates `alecbytes-portfolio-assistant-0.0.0.tgz`. The version in the name may differ.
+
+2. Copy the tarball and the fictional [sample knowledge-base.json](../examples/demo/knowledge-base.json) into your site's root folder. Run the remaining commands there:
+
+   ```sh
+   npm install ./alecbytes-portfolio-assistant-0.0.0.tgz onnxruntime-web@1.31.1
+   ```
+
+   Keep the tarball with your site: `package.json` refers to it.
+
+3. Prepare the model files and compile the knowledge base:
+
+   ```sh
+   npx portfolio-assistant prepare-model --out public/assistant/model
+   npx portfolio-assistant compile knowledge-base.json --semantic public/assistant/model --out public/assistant
+   ```
+
+   `prepare-model` downloads the 23 MB model once and writes every model file the browser needs (about 39 MB). Your site serves these files itself.
+
+4. Add the chat to the body of your `index.html`:
+
+   ```html
+   <portfolio-assistant mode="inline" theme="system" style="--pa-color-accent: #126351"></portfolio-assistant>
+   <script type="module">
+     import '@alecbytes/portfolio-assistant/ui/define';
+     import { createSemanticRetriever } from '@alecbytes/portfolio-assistant/semantic';
+
+     const chat = document.querySelector('portfolio-assistant');
+     const knowledgeUrl = import.meta.env.BASE_URL + 'assistant/';
+     chat.semantic = createSemanticRetriever({ knowledgeUrl, modelUrl: knowledgeUrl + 'model/' });
+     chat.knowledge = await (await fetch(knowledgeUrl + 'knowledge.json')).json();
+   </script>
+   ```
+
+5. Start the site with `npx vite`, open it and ask “What is Trail Log?”
+
+Then make it yours:
+
+- **Content.** Replace the sample with your own [knowledge base](knowledge-base.md), and run the `compile` command again after every change. Everything in it becomes public.
+- **Layout.** `mode="inline"` fills its container. `mode="floating"` shows a button that opens the chat.
+- **Theme.** `theme` is `system`, `light` or `dark`. `--pa-color-accent` sets the main color. See [all options](chat-interface.md#customization).
+- **Deployment.** Build as usual. The deployed site must include the files in `public/assistant`.
+
+For keyword search only, leave out `onnxruntime-web`, the `prepare-model` command, `--semantic public/assistant/model`, the `createSemanticRetriever` import and the `chat.semantic` line.
+
+## Other setups
 ### Plain HTML
 ```html
 <portfolio-assistant mode="floating" launcher-label="Questions?"></portfolio-assistant>

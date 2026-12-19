@@ -6,7 +6,7 @@
 Proposed npm name @alecbytes/portfolio-assistant (verify availability). ESM/types for framework-independent headless engine, explicit Web Component registration, and Node-only CLI. No model download or DOM access on core import. Keep large weights/runtime assets out of primary JS bundle; document separate deterministic asset preparation/copy step. Consumer hosts all runtime dependencies on same origin, with configurable base path and content/model-versioned filenames. Test clean npm pack install; exclude private data, development artifacts and unnecessary files.
 
 ## Demo
-The [fictional demo](../examples/demo/) runs the actual component and engine. [Preview it locally](../README.md#try-the-demo) under `/Portfolio-Assistant/`. Its installation example uses a local npm tarball until a package is published.
+The [fictional demo](../examples/demo/) runs the actual component and engine. [Preview it locally](../README.md#try-the-demo) under `/Portfolio-Assistant/`. It links to the [installation walkthrough](integration.md#install-on-a-vite-site), which uses a local npm tarball until a package is published.
 
 The build verifies the [pinned assets](semantic-search.md), compiles Morgan's profile and emits the knowledge, vectors, worker, tokenizer, weights, WASM and notices together under `<content-hash>/assistant/`. Changing any of those files changes the directory and the referencing Vite bundle. Serve the entire `examples/demo/dist/` tree with the trailing slash on the project URL. Revalidate HTML on hosts with configurable caching.
 

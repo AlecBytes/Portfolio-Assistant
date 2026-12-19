@@ -68,59 +68,125 @@
       </div>
       <section>
         <h2>How it works</h2>
+        <p>
+          Portfolio Assistant is a customizable chatbot you can add to your personal website. It
+          lets visitors ask questions about your professional background, experience, skills, and
+          projects in natural language.
+        </p>
         <div class="notes">
           <div>
-            <h3>Keyword search first</h3>
+            <h3>Your content, your answers</h3>
             <p>
-              Lexical search matches words immediately. It keeps working if the model can’t load.
-            </p>
-          </div>
-          <div>
-            <h3>Meaning after download</h3>
-            <p>
-              Opening the chat or focusing the question box loads about 39 MB before compression
-              from this site. Semantic search then helps match paraphrases.
+              You provide the information the assistant uses to answer questions. You control what
+              it knows and how it responds.
             </p>
           </div>
           <div>
             <h3>Private by design</h3>
             <p>
-              Questions stay in this tab. No account, API key or tracking. Answers use approved
-              passages only. The assistant can ask for clarification or decline to answer. Source
-              links are fictional examples.
+              Questions stay in the visitor’s browser. The assistant needs no external AI service,
+              API key, dedicated backend, or visitor tracking.
+            </p>
+          </div>
+          <div>
+            <h3>Make it your own</h3>
+            <p>
+              Customize the appearance to match your website. Embed the assistant directly into a
+              page or use a floating chat button.
             </p>
           </div>
         </div>
       </section>
       <section>
+        <h2>Underlying technology</h2>
+        <p>
+          Portfolio Assistant combines traditional search techniques with local machine learning to
+          understand questions and retrieve relevant answers.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Technology</th>
+              <th scope="col">Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Lexical search</th>
+              <td>MiniSearch matches keywords and handles spelling mistakes.</td>
+            </tr>
+            <tr>
+              <th scope="row">Semantic search</th>
+              <td>Finds similar meanings even when visitors use different words.</td>
+            </tr>
+            <tr>
+              <th scope="row">all-MiniLM-L6-v2</th>
+              <td>A lightweight embedding model that runs locally in the browser.</td>
+            </tr>
+            <tr>
+              <th scope="row">ONNX Runtime Web</th>
+              <td>Runs the machine learning model in the browser.</td>
+            </tr>
+            <tr>
+              <th scope="row">Hybrid ranking</th>
+              <td>Combines keyword and semantic results to identify the most relevant answers.</td>
+            </tr>
+            <tr>
+              <th scope="row">Web Workers</th>
+              <td>Run semantic processing in the background to keep the interface responsive.</td>
+            </tr>
+            <tr>
+              <th scope="row">Web Components</th>
+              <td>Allow integration with Angular, React, and vanilla JavaScript.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Keyword search works immediately. Opening the chat or focusing the question box loads the
+          semantic model and runtime from this site on demand. If the model is unavailable, keyword
+          search keeps working.
+        </p>
+        <p>
+          The assistant retrieves approved answers instead of generating new ones. It can ask for
+          clarification or decline to answer when it lacks enough information.
+        </p>
+        <p>
+          The semantic search files total about 39 MB before compression. They are downloaded to the
+          browser, where questions are then processed. Questions are never uploaded.
+        </p>
+        <p>
+          Morgan Example is a fictional profile, and the source links in its answers are
+          illustrative.
+        </p>
+      </section>
+      <section>
         <h2>Use it on your site</h2>
+        <p>Add Portfolio Assistant to your existing website in three steps.</p>
+        <ol>
+          <li>
+            <strong>Install the library.</strong> Add Portfolio Assistant to your project and
+            include the locally hosted model assets if you want semantic search.
+          </li>
+          <li>
+            <strong>Create your knowledge base.</strong> Define your experience, education, skills,
+            projects, and other public information in a structured JSON file.
+          </li>
+          <li>
+            <strong>Add the chatbot.</strong> Embed the assistant on your website, customize its
+            appearance, and deploy it alongside your existing site.
+          </li>
+        </ol>
         <p>
-          Build a local package from the
-          <a href="https://github.com/AlecBytes/Portfolio-Assistant">repository</a> with Node 24.
-          This preview hasn’t been published to npm.
+          The package isn’t on the npm registry yet. The instructions show how to build it from
+          source.
         </p>
-        <pre tabindex="0"><code>npm ci
-npm run build
-npm pack</code></pre>
-        <p>
-          Copy the tarball and
+        <p class="links">
           <a
-            href="https://github.com/AlecBytes/Portfolio-Assistant/blob/main/examples/demo/knowledge-base.json"
-            >sample knowledge-base.json</a
+            href="https://github.com/AlecBytes/Portfolio-Assistant/blob/main/docs/integration.md#install-on-a-vite-site"
+            >View installation instructions</a
           >
-          to your Vite project. Run these commands there, adjusting the filename if needed.
+          <a href="https://github.com/AlecBytes/Portfolio-Assistant">View source code</a>
         </p>
-        <pre
-          tabindex="0"
-        ><code>npm install ./alecbytes-portfolio-assistant-0.0.0.tgz onnxruntime-web@1.31.1
-npx portfolio-assistant prepare-model --out public/assistant/model
-npx portfolio-assistant compile knowledge-base.json --semantic public/assistant/model --out public/assistant</code></pre>
-        <p>
-          Paste this into the body of your Vite index.html. The example follows your layout and
-          theme choices above.
-        </p>
-        <button id="copy" type="button">Copy example</button>
-        <pre tabindex="0"><code id="example"></code></pre>
       </section>
     </main>
     <script type="module" src="./main.ts"></script>
