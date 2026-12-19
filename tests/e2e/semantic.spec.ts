@@ -87,7 +87,18 @@ test.describe('semantic search', () => {
     expect(errors).toEqual([]);
     const urls = network.sameOrigin.map(({ url }) => new URL(url).pathname);
     expect(urls.every((path) => path.startsWith('/Portfolio-Assistant/'))).toBe(true);
-    expect(urls).toContain('/Portfolio-Assistant/assistant/model/model_quantized.onnx');
+    const folder = urls
+      .find((path) => path.endsWith('/assistant/knowledge.json'))
+      ?.replace('knowledge.json', '');
+    expect(folder).toMatch(/^\/Portfolio-Assistant\/[a-f0-9]{16}\/assistant\/$/);
+    for (const file of [
+      'model/model_quantized.onnx',
+      'model/semantic-worker.js',
+      'model/ort-wasm-simd-threaded.wasm',
+      'semantic/vectors.bin',
+    ]) {
+      expect(urls).toContain(String(folder) + file);
+    }
     // No question text appears in any request URL or body.
     const sent = network.sameOrigin.map(({ url, body }) => `${url} ${body}`).join(' ');
     expect(sent).not.toMatch(/zebrasentinel|institution|school|graduate|employs|hikers/i);
