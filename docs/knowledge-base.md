@@ -1,6 +1,6 @@
 # Knowledge base and compiler
 
-**Implementation:** the format, validation and `validate`/`compile` commands are in place (issue #3). Embeddings are planned in issue #5.
+**Implementation:** the format, validation and commands (issue #3), and embeddings for [semantic search](semantic-search.md) (issue #5), are in place.
 
 > **Everything in a knowledge base is public.** Any visitor can read the deployed files, including entries the assistant never shows. Include only facts you would publish on the website itself.
 
@@ -93,6 +93,15 @@ The exit code is 0 on success, 1 for an invalid knowledge base or a file problem
 The same content always produces identical files, whatever the order of entries or fields in the source. Any change to the content changes `contentHash`.
 
 With `--semantic`, `compile` also writes vectors for semantic search, using the model files from `prepare-model`. See [Semantic search](semantic-search.md#build-pipeline).
+
+### Trying the commands on the sample
+From a clone of this repository, after `npm ci`:
+
+```sh
+npm run build:lib
+node dist/build/cli.js validate examples/demo/knowledge-base.json
+node dist/build/cli.js compile examples/demo/knowledge-base.json --out compiled
+```
 
 ### Adding derived files
 `compileKnowledgeBase(data, generators)` from `@alecbytes/portfolio-assistant/build` accepts artifact generators. Each receives the normalized knowledge base and its `contentHash`, and returns files and metadata that are recorded under `artifacts` in the manifest. `semanticArtifact(modelDir)` is the generator for semantic vectors.
