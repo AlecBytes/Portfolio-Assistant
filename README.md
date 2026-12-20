@@ -4,7 +4,7 @@
 
 Portfolio Assistant is an open-source chat component that answers visitors' questions about your professional background from content you approve, entirely in their browser.
 
-### **[▶ Try the live demo](https://alecbytes.github.io/Portfolio-Assistant/)**
+### **[Try the live demo](https://alecbytes.github.io/Portfolio-Assistant/)**
 
 Ask about Morgan Example, a fictional software engineer. Start with “What is Trail Log?”, then “Is it released?”
 
@@ -26,26 +26,22 @@ Add it to a portfolio or résumé site so that recruiters and other visitors can
 
 ## How it works
 
-You write a JSON file of approved entries. A command validates and compiles it, and can also prepare it for semantic search. Your site serves the resulting static files, and everything else happens in the browser.
+You write a JSON file of approved entries. A command validates and compiles it, and can also prepare it for semantic search. Your site serves the resulting static files, and everything else happens in the browser. Dotted lines are the optional semantic search.
 
 ```mermaid
 flowchart TD
-  subgraph build["Build time, on your computer"]
-    json["Your approved JSON"] --> compile["Validate and compile"]
-    compile --> knowledge["Knowledge file"]
+  subgraph build["Build time"]
+    direction LR
+    json["Your approved JSON"] --> compile["Validate and compile"] --> files["Knowledge file"]
     compile -. optional .-> vectors["Embeddings"]
   end
-  subgraph browser["In the visitor's browser"]
-    question["Question and recent context"] --> lexical["MiniSearch keyword search<br/>available immediately"]
-    question -. once loaded .-> semantic["Semantic search in a Web Worker<br/>optional local model"]
-    lexical --> rank["Hybrid ranking"]
-    semantic -.-> rank
-    rank --> answer["Approved answer<br/>with sources"]
-    rank --> clarify["Offer a choice"]
-    rank --> decline["Decline"]
+  subgraph browser["Visitor's browser"]
+    direction LR
+    question["Question<br/>and context"] --> lexical["MiniSearch<br/>keyword search,<br/>immediate"] --> rank["Hybrid<br/>ranking"]
+    question -.-> semantic["Semantic search<br/>in a worker,<br/>once loaded"] -.-> rank
   end
-  knowledge --> lexical
-  vectors -.-> semantic
+  build -- "static files on your site" --> browser
+  browser --> outcome["Answer with sources, offer a choice, or decline"]
 ```
 
 Keyword matches take priority. Semantic search helps with paraphrases that share few words with your content, such as “Who employs Morgan these days?” [Retrieval](docs/retrieval.md) explains the rules.
