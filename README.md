@@ -1,56 +1,88 @@
 # Portfolio Assistant
 
-**[Try the interactive demo locally](#try-the-demo)** · [GitHub Pages setup](docs/distribution.md#demo)
+[![CI](https://github.com/AlecBytes/Portfolio-Assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AlecBytes/Portfolio-Assistant/actions/workflows/ci.yml?query=branch%3Amain)
 
-A planned open-source, browser-only portfolio and résumé assistant. Visitors will be able to ask natural-language questions about a developer's professional background and receive answers grounded in owner-approved public content, without external inference APIs, API keys, or a chatbot backend.
+Portfolio Assistant is an open-source chat component that answers visitors' questions about your professional background from content you approve, entirely in their browser.
 
-**Status:** Early development. You can compile a knowledge base and answer questions from it with keyword search and, when the model has loaded, semantic search in the browser, including follow-up and compound questions, through a chat component or your own interface. The goals below describe the intended beta, not shipped features.
+### **[Try the live demo](https://alecbytes.github.io/Portfolio-Assistant/)**
 
-## Project goals
+Ask about Morgan Example, a fictional software engineer. Start with “What is Trail Log?”, then “Is it released?”
 
-- Reusable across websites and frameworks.
-- Fast lexical search with optional local semantic retrieval.
-- Accurate, source-linked responses and safe abstention.
-- No visitor question data sent over the network.
-- Customizable chat interface and static-hosting compatibility.
+**Status: pre-beta.** The features below work today. The package is not on npm yet, and its accuracy has not been [independently evaluated](#limitations).
 
-## Entry points
+[![The live demo: a visitor asks “What is Trail Log?” and the chat answers that it is Morgan's unreleased desktop app for recording hikes, with a link to the source. Controls beside the chat switch the layout and theme.](docs/images/demo.png)](https://alecbytes.github.io/Portfolio-Assistant/)
 
-| Import                                     | Contents                                                                          |
-| ------------------------------------------ | --------------------------------------------------------------------------------- |
-| `@alecbytes/portfolio-assistant`           | Headless core: question answering and knowledge base validation. No DOM, network or model access. |
-| `@alecbytes/portfolio-assistant/semantic`  | Optional semantic search in a Web Worker, using model files served from your site. |
-| `@alecbytes/portfolio-assistant/ui`        | Component class and `definePortfolioAssistant()`. Registers nothing on import.    |
-| `@alecbytes/portfolio-assistant/ui/define` | Registers `<portfolio-assistant>` on import.                                      |
-| `@alecbytes/portfolio-assistant/build`     | Knowledge base compiler, Node only. Also available as the `portfolio-assistant` command. |
+## What it does
 
-## Try the demo
+Add it to a portfolio or résumé site so that recruiters and other visitors can ask about your experience, education, skills and projects in their own words.
 
-Needs Node 24 (see [.nvmrc](.nvmrc)).
+- **Approved answers with links.** Replies show the text you wrote, unchanged, with the sources you chose. Nothing is generated.
+- **Asks or declines instead of guessing.** It offers a choice when several entries fit, and says so when it has no approved answer.
+- **Follow-up questions.** “Is it released?” works after a question about a project. The conversation is kept in memory only.
+- **Private.** Questions stay in the visitor's browser. There is no AI service, API key, chatbot backend or tracking.
+- **Fits your site.** Embed the chat in a page or open it from a floating button. Choose a light, dark or system theme and [customize](docs/chat-interface.md#customization) colors, type and spacing with CSS properties.
+- **Usable by keyboard,** with visible focus, labeled controls and announced replies.
+- **Works with your stack.** Use the `<portfolio-assistant>` Web Component, or build your own interface on the headless API.
 
-```sh
-npm ci
-npm run build
-npm run preview
+## How it works
+
+You write a JSON file of approved entries. A command validates and compiles it, and can also prepare it for semantic search. Your site serves the resulting static files, and everything else happens in the browser. Dotted lines are the optional semantic search.
+
+```mermaid
+flowchart TD
+  subgraph build["Build time"]
+    direction LR
+    json["Your approved JSON"] --> compile["Validate and compile"] --> files["Knowledge file"]
+    compile -. optional .-> vectors["Embeddings"]
+  end
+  subgraph browser["Visitor's browser"]
+    direction LR
+    question["Question<br/>and context"] --> lexical["MiniSearch<br/>keyword search,<br/>immediate"] --> rank["Hybrid<br/>ranking"]
+    question -.-> semantic["Semantic search<br/>in a worker,<br/>once loaded"] -.-> rank
+  end
+  build -- "static files on your site" --> browser
+  browser --> outcome["Answer with sources, offer a choice, or decline"]
 ```
 
-The first build downloads the 23 MB embedding model once.
+Keyword matches take priority. Semantic search helps with paraphrases that share few words with your content, such as “Who employs Morgan these days?” [Retrieval](docs/retrieval.md) explains the rules.
 
-Open [the preview](http://localhost:4173/Portfolio-Assistant/) or use the address printed by Vite. Ask “What is Trail Log?” and then “Is it released?” Switch between inline and floating layouts and choose a theme. To add the assistant to your own site, follow the [installation walkthrough](docs/integration.md#install-on-a-vite-site). Use `npm run dev` after the build for live reload.
+## Technology
 
-## Knowledge base
+| Part | Built with |
+| --- | --- |
+| Engine and build command | TypeScript |
+| Chat component | [Lit](https://lit.dev) Web Component |
+| Keyword search | [MiniSearch](https://github.com/lucaong/minisearch) |
+| Semantic search | [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2), an 8-bit quantized embedding model, run by [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/) in a Web Worker |
 
-The assistant's answers come from a JSON file you write. Everything in it becomes public, so include only facts you would publish on your website. [docs/knowledge-base.md](docs/knowledge-base.md) describes the format and the commands that check and compile it.
+- **Semantic search is a download.** The model weights are 23 MB. With the runtime, tokenizer and other files, the total is about 39 MB before compression. Loading starts when a visitor opens the floating chat, focuses the question box or asks a question.
+- **Your site serves every file.** Browsers contact no model host or other third party.
+- **Keyword search does not wait.** It answers while the model loads, and keeps working if the model is unavailable.
+- **Local does not mean offline.** Questions are processed in the browser, but loading or reloading the page can still need a connection.
 
-To try the commands on the fictional sample from a clone of this repository:
+[Performance](docs/performance.md) has asset sizes, response times and supported browsers. [ADR 0005](docs/decisions/0005-onnx-runtime-without-transformers-js.md) explains the choice of runtime.
 
-```sh
-npm run build:lib
-node dist/build/cli.js validate examples/demo/knowledge-base.json
-node dist/build/cli.js compile examples/demo/knowledge-base.json --out compiled
-```
+## Get started
 
-## Answering questions
+The package is not on the npm registry. For now, you build a tarball from this repository and install that file in your site.
+
+1. **Install it.** The [Vite walkthrough](docs/integration.md#install-on-a-vite-site) covers every step, from building the tarball to a working chat. There are also notes for [plain HTML and React](docs/integration.md#other-setups).
+2. **Write your content.** [Knowledge base](docs/knowledge-base.md) describes the JSON format and how to start from a résumé. Everything in the file becomes public, so include only facts you would publish on your website.
+3. **Add the chat:**
+
+   ```html
+   <portfolio-assistant mode="inline" theme="system"></portfolio-assistant>
+   <script type="module">
+     import '@alecbytes/portfolio-assistant/ui/define';
+
+     const chat = document.querySelector('portfolio-assistant');
+     chat.knowledge = await (await fetch('/assistant/knowledge.json')).json();
+   </script>
+   ```
+
+   This uses keyword search. The walkthrough adds semantic search.
+
+To build your own interface, use the engine directly:
 
 ```js
 import { createAssistantEngine } from '@alecbytes/portfolio-assistant';
@@ -59,29 +91,31 @@ const engine = createAssistantEngine(knowledgeBase);
 const result = await engine.query('Where does Morgan work?');
 ```
 
-The result is an approved answer with its sources, a choice between similar entries, a fixed reply to greetings and requests for help, or `unknown` when nothing in the knowledge base answers the question. The engine remembers the conversation in memory, so "Is it released?" can follow a question about a project. [docs/retrieval.md](docs/retrieval.md) describes results, options and matching. [docs/semantic-search.md](docs/semantic-search.md) covers the optional semantic search, which finds paraphrases using a 23 MB model that browsers load from your own site.
+Reference: [chat component](docs/chat-interface.md) · [engine API](docs/retrieval.md#engine) · [semantic search](docs/semantic-search.md) · [package entry points](docs/integration.md#entry-points)
 
-## Chat component
+### Run the demo locally
 
-```js
-import '@alecbytes/portfolio-assistant/ui/define';
+With the Node version in [.nvmrc](.nvmrc):
 
-document.querySelector('portfolio-assistant').knowledge = knowledgeBase;
+```sh
+npm ci
+npm run build
+npm run preview
 ```
 
-`<portfolio-assistant>` shows an inline chat or a floating button with a dialog, with themes, suggested questions and source links, and is usable by keyboard and screen reader. [docs/chat-interface.md](docs/chat-interface.md) lists its properties, events and CSS custom properties, and [docs/integration.md](docs/integration.md) has an [installation walkthrough for Vite sites](docs/integration.md#install-on-a-vite-site) and plain HTML and React setups.
+Open <http://localhost:4173/Portfolio-Assistant/>, or the address Vite prints. The first build downloads the 23 MB model once. [CONTRIBUTING.md](CONTRIBUTING.md) covers live reload, tests and other scripts.
 
-## Quality
-The beta accuracy targets have not been measured yet: they need an independently written held-out question set. On 114 regression questions about a fictional profile, the assistant answers 80% of answerable questions correctly with semantic search (77% with keyword matching only), and declines or offers a choice for 98% of unsupported or ambiguous questions. It answers none of the 40 questions with no approved answer, and shows only approved text and links. [docs/evaluation.md](docs/evaluation.md) explains the question sets and results.
+## Limitations
 
-Browser tests run in Chromium, Firefox and WebKit. They check that nothing goes to another server and that no question is stored. [docs/performance.md](docs/performance.md) lists supported browsers, asset sizes and measured response times.
+- **It knows only what you write.** It finds approved entries; it does not reason about them or answer general questions. Some questions your content covers will still get a choice or no answer.
+- **Accuracy on new content is unproven.** The beta targets must be met on an independently written question set, which does not exist yet. [Evaluation](docs/evaluation.md) has the method and the results so far.
+- **English only.**
+- **Not tested on real phones or with real screen readers.** Automated tests run in Chromium, Firefox and WebKit, including emulated phones and accessibility scans.
 
-## Documentation
+## Documentation and contributing
 
-See [docs/README.md](docs/README.md) for the documentation index, [CONTRIBUTING.md](CONTRIBUTING.md) for setup and scripts, and [AGENTS.md](AGENTS.md) for coding-agent guidance. Implementation is tracked in [the MVP roadmap](https://github.com/AlecBytes/Portfolio-Assistant/issues/1).
-
-Installation, live demo and release links will be added once verified.
+The [documentation index](docs/README.md) lists every guide, specification and design decision. To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md); coding agents should also read [AGENTS.md](AGENTS.md). The [roadmap](https://github.com/AlecBytes/Portfolio-Assistant/issues/1) tracks progress toward the beta.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) for this project's code. Dependencies and the embedding model have their own licenses; the model is Apache-2.0.

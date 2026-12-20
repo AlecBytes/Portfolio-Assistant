@@ -68,6 +68,15 @@ Then make it yours:
 
 For keyword search only, leave out `onnxruntime-web`, the `prepare-model` command, `--semantic public/assistant/model`, the `createSemanticRetriever` import and the `chat.semantic` line.
 
+## Entry points
+| Import | Contents |
+|---|---|
+| `@alecbytes/portfolio-assistant` | Headless core: [question answering](retrieval.md#engine) and knowledge base validation. No DOM, network or model access |
+| `@alecbytes/portfolio-assistant/semantic` | Optional [semantic search](semantic-search.md#browser-pipeline) in a Web Worker, using model files served from your site |
+| `@alecbytes/portfolio-assistant/ui` | [Component](chat-interface.md) class and `definePortfolioAssistant()`. Registers nothing on import |
+| `@alecbytes/portfolio-assistant/ui/define` | Registers `<portfolio-assistant>` on import |
+| `@alecbytes/portfolio-assistant/build` | [Knowledge base compiler](knowledge-base.md#build-cli), Node only. Also available as the `portfolio-assistant` command |
+
 ## Other setups
 ### Plain HTML
 ```html
