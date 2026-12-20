@@ -36,7 +36,7 @@ npm run preview
 
 The first build downloads the 23 MB embedding model once.
 
-Open [the preview](http://localhost:4173/Portfolio-Assistant/) or use the address printed by Vite. Ask “What is Trail Log?” and then “Is it released?” Switch between inline and floating layouts, choose a theme and copy the matching Vite example. Use `npm run dev` after the build for live reload.
+Open [the preview](http://localhost:4173/Portfolio-Assistant/) or use the address printed by Vite. Ask “What is Trail Log?” and then “Is it released?” Switch between inline and floating layouts and choose a theme. To add the assistant to your own site, follow the [installation walkthrough](docs/integration.md#install-on-a-vite-site). Use `npm run dev` after the build for live reload.
 
 ## Knowledge base
 
@@ -69,7 +69,7 @@ import '@alecbytes/portfolio-assistant/ui/define';
 document.querySelector('portfolio-assistant').knowledge = knowledgeBase;
 ```
 
-`<portfolio-assistant>` shows an inline chat or a floating button with a dialog, with themes, suggested questions and source links, and is usable by keyboard and screen reader. [docs/chat-interface.md](docs/chat-interface.md) lists its properties, events and CSS custom properties, and [docs/integration.md](docs/integration.md) shows plain HTML and React setups.
+`<portfolio-assistant>` shows an inline chat or a floating button with a dialog, with themes, suggested questions and source links, and is usable by keyboard and screen reader. [docs/chat-interface.md](docs/chat-interface.md) lists its properties, events and CSS custom properties, and [docs/integration.md](docs/integration.md) has an [installation walkthrough for Vite sites](docs/integration.md#install-on-a-vite-site) and plain HTML and React setups.
 
 ## Quality
 The beta accuracy targets have not been measured yet: they need an independently written held-out question set. On 114 regression questions about a fictional profile, the assistant answers 80% of answerable questions correctly with semantic search (77% with keyword matching only), and declines or offers a choice for 98% of unsupported or ambiguous questions. It answers none of the 40 questions with no approved answer, and shows only approved text and links. [docs/evaluation.md](docs/evaluation.md) explains the question sets and results.
