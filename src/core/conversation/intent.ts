@@ -56,6 +56,9 @@ const REFERENCE = new Set(['it', 'its', 'this', 'that', 'there']);
 const USAGE =
   /\b(?:know|knows|knew|use|uses|used|using|familiar|proficient|fluent|skilled|experienced)\b|\b(?:worked|work|works|working) with\b/i;
 
+/** Words that may join two clauses. "&" needs spaces, so that "R&D" and "AT&T" stay whole. */
+const CONNECTOR = /\s*,?\s+(and also|and|also|plus|as well as|&)\s+/gi;
+
 /** Clauses a compound question may be split into, at most. */
 export const MAX_CLAUSES = 3;
 
@@ -93,14 +96,53 @@ export function traitsOf(question: string): QuestionTraits {
 }
 
 /**
- * Splits a question into explicit clauses: sentences, or parts joined by "and", "also", "plus" or
- * "as well as". Returns an empty list when there is only one clause, or more than `MAX_CLAUSES`.
+ * Finds the words joined by "&" in an owner's text, such as "Smith & Jones Partners". Owners write
+ * "&" in names, so a question containing the same words means the name, not two clauses.
  */
-export function splitClauses(question: string): string[] {
-  let clauses = question.split(/(?<=[?!;])\s+|\n+/);
-  if (clauses.length < 2) {
-    clauses = question.split(/\s*,?\s+(?:and also|and|also|plus|as well as)\s+|\s*&\s*/i);
+export function joinedNames(texts: Iterable<string>): Set<string> {
+  const names = new Set<string>();
+  for (const text of texts) {
+    // The second word is only looked at, so that it can also be the first of the next pair.
+    for (const [, before = '', after = ''] of text.matchAll(/([^\s&]+)\s*&\s*(?=([^\s&]+))/g)) {
+      const name = joinedName(before, after);
+      if (name) names.add(name);
+    }
   }
+  return names;
+}
+
+/** Identifies the words on both sides of "&" regardless of case, punctuation and endings. */
+function joinedName(before: string, after: string): string | undefined {
+  const left = tokenize(before).at(-1);
+  const [right] = tokenize(after);
+  return left && right && `${left.term} & ${right.term}`;
+}
+
+/**
+ * Splits a question into explicit clauses: sentences, or parts joined by "and", "also", "plus",
+ * "as well as" or "&". Returns an empty list when there is only one clause, or more than
+ * `MAX_CLAUSES`.
+ *
+ * @param names From `joinedNames`: names that "&" or "and" does not split.
+ */
+export function splitClauses(question: string, names: ReadonlySet<string> = new Set()): string[] {
+  let clauses = question.split(/(?<=[?!;])\s+|\n+/);
+  if (clauses.length < 2) clauses = splitAtConnectors(question, names);
   clauses = clauses.map((clause) => clause.trim()).filter((clause) => /[\p{L}\p{N}]/u.test(clause));
   return clauses.length >= 2 && clauses.length <= MAX_CLAUSES ? clauses : [];
+}
+
+function splitAtConnectors(question: string, names: ReadonlySet<string>): string[] {
+  const clauses: string[] = [];
+  let start = 0;
+  for (const match of question.matchAll(CONNECTOR)) {
+    const end = match.index + match[0].length;
+    if (/^(?:&|and)$/i.test(match[1] ?? '')) {
+      const name = joinedName(question.slice(0, match.index), question.slice(end));
+      if (name !== undefined && names.has(name)) continue;
+    }
+    clauses.push(question.slice(start, match.index));
+    start = end;
+  }
+  return [...clauses, question.slice(start)];
 }
