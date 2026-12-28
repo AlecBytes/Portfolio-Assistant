@@ -214,6 +214,50 @@ describe('compound questions', () => {
     });
   });
 
+  describe('about a name that contains "&"', () => {
+    const engine = createAssistantEngine({
+      schemaVersion: 1,
+      profile: { displayName: 'Morgan Example', locale: 'en' },
+      entries: [
+        {
+          id: 'job',
+          title: 'Engineer at Smith & Smith Partners',
+          answer: 'Morgan is an engineer at Smith & Smith Partners.',
+          category: 'experience',
+          entityIds: ['smith-smith-partners'],
+          aliases: ['Where does Morgan work?'],
+        },
+        {
+          id: 'degree',
+          title: 'Computer science degree',
+          answer: 'Morgan studied computer science.',
+          category: 'education',
+          aliases: ['What did Morgan study?'],
+        },
+      ],
+    });
+
+    test.each([
+      'What clients does Smith & Smith Partners have?',
+      'What clients does Smith and Smith Partners have?',
+    ])('%j is one question', async (question) => {
+      engine.reset();
+      expect(await engine.query(question)).toMatchObject({ status: 'unknown' });
+    });
+
+    test('are still split elsewhere', async () => {
+      engine.reset();
+      const result = await engine.query('Who is Smith & Smith Partners and what did Morgan study?');
+      expect(result).toMatchObject({
+        status: 'answered',
+        parts: [
+          { question: 'Who is Smith & Smith Partners', entryIds: ['job'] },
+          { question: 'what did Morgan study?', entryIds: ['degree'] },
+        ],
+      });
+    });
+  });
+
   test('with too many clauses, are not split', async () => {
     const result = await converse('Trail Log and Task Organizer and education and contact?');
     expect(result).not.toHaveProperty('parts');

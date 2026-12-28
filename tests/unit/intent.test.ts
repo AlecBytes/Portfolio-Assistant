@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   isInstruction,
+  joinedNames,
   messageKind,
   splitClauses,
   traitsOf,
@@ -76,6 +77,42 @@ describe('clauses', () => {
     expect(splitClauses('Where does Morgan work?')).toEqual([]);
     expect(splitClauses('a and b and c and d')).toEqual([]);
     expect(splitClauses('Hello! ')).toEqual([]);
+  });
+
+  test('"&" inside a word does not split', () => {
+    expect(splitClauses('Has Morgan done R&D at AT&T?')).toEqual([]);
+  });
+
+  describe('with names that contain "&"', () => {
+    const names = joinedNames(['Engineer at Smith & Jones Partners.', 'Fox & Hare & Co', 'Q&A']);
+
+    test.each([
+      'What clients does Smith & Jones Partners have?',
+      'What clients does smith and jones have?',
+      "What is Smith & Jones's address?",
+      'Did Morgan leave Fox & Hare & Co?',
+      'Who ran the Q & A?',
+    ])('%j is not split inside the name', (question) => {
+      expect(splitClauses(question, names)).toEqual([]);
+    });
+
+    test('other connecting words still split', () => {
+      expect(splitClauses('Where is Smith & Jones and what did Morgan study?', names)).toEqual([
+        'Where is Smith & Jones',
+        'what did Morgan study?',
+      ]);
+      expect(splitClauses('Trail Log & Task Organizer', names)).toEqual([
+        'Trail Log',
+        'Task Organizer',
+      ]);
+      expect(splitClauses('Jones & Smith', names)).toEqual(['Jones', 'Smith']);
+    });
+  });
+
+  test('ordinary text joined by "and" is not a name', () => {
+    expect(joinedNames(['Morgan uses TypeScript and SQL.', 'Tom &', '& Co', '&'])).toEqual(
+      new Set(),
+    );
   });
 });
 

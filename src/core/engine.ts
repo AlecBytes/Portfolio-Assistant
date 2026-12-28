@@ -1,5 +1,6 @@
 import {
   isInstruction,
+  joinedNames,
   messageKind,
   splitClauses,
   traitsOf,
@@ -217,6 +218,14 @@ export function createAssistantEngine(data: unknown, options: EngineOptions = {}
     byCategory.set(category, [...(byCategory.get(category) ?? []), id]);
   }
   const lexical = new LexicalRetriever(knowledgeBase);
+  const names = joinedNames(
+    knowledgeBase.entries.flatMap(({ title, answer, aliases, keywords }) => [
+      title,
+      answer,
+      ...aliases,
+      ...keywords,
+    ]),
+  );
   const messages = { ...defaultMessages(knowledgeBase), ...options.messages };
   const starters = defaultSuggestions(knowledgeBase);
 
@@ -352,7 +361,7 @@ export function createAssistantEngine(data: unknown, options: EngineOptions = {}
     const whole = await answerOne(question, current);
     if (whole.result.status === 'answered' && whole.complete) return whole;
 
-    const clauses = splitClauses(question);
+    const clauses = splitClauses(question, names);
     if (clauses.length === 0) return whole;
     const parts: { question: string; single: Single }[] = [];
     for (const clause of clauses) {
